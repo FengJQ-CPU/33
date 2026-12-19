@@ -393,11 +393,11 @@ function closeModal() {
     if (old) old.remove();
 }
 
-// 页面加载初始化
+// 页面加载初始化（每步独立容错，保证导航一定渲染）
 window.addEventListener('load', async function() {
-    await initSession();
-    await loadSiteConfig();
-    renderAdminNav();
-    renderSiteContent();
-    bindEditable();
+    try { await initSession(); } catch (e) { console.error('恢复登录态失败：', e); }
+    try { await loadSiteConfig(); } catch (e) { console.error('读取站点配置失败：', e); }
+    try { renderAdminNav(); } catch (e) { console.error('渲染导航失败：', e); }
+    try { renderSiteContent(); } catch (e) { console.error('渲染文案失败：', e); }
+    try { bindEditable(); } catch (e) { console.error('绑定编辑失败：', e); }
 });

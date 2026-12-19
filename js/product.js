@@ -107,6 +107,10 @@ async function renderProductList() {
             '</div>' +
             '</div>';
     });
+    if (!list.length) {
+        grid.innerHTML = '<p style="grid-column:1/-1;padding:32px;text-align:center;color:#888;">暂无商品数据</p>';
+        return;
+    }
     grid.innerHTML = html;
 }
 
@@ -199,10 +203,17 @@ function bindCategoryFilter() {
 }
 
 document.addEventListener('DOMContentLoaded', async function() {
-    await initSession();
-    await loadSiteConfig();
-    await renderProductList();
-    bindCategoryFilter();
+    // 每一步独立容错：登录态或站点配置请求失败，都不能阻断商品列表渲染
+    try { await initSession(); } catch (e) { console.error('恢复登录态失败：', e); }
+    try { await loadSiteConfig(); } catch (e) { console.error('读取站点配置失败：', e); }
+    try {
+        await renderProductList();
+    } catch (e) {
+        console.error('渲染商品列表失败：', e);
+        const grid = document.querySelector('.product-list-grid');
+        if (grid) grid.innerHTML = '<p style="grid-column:1/-1;padding:24px;color:#e53935;">商品加载失败，请刷新重试。</p>';
+    }
+    try { bindCategoryFilter(); } catch (e) { console.error(e); }
     const addBtn = document.getElementById('addProductBtn');
     if (addBtn) addBtn.style.display = isAdminLogin() ? 'inline-block' : 'none';
 });

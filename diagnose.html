@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统自检 - 英伟搬运</title>
+<style>
+  body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f7fa;margin:0;padding:24px;color:#222;}
+  .wrap{max-width:820px;margin:0 auto;}
+  h1{font-size:22px;margin:0 0 4px;}
+  .sub{color:#888;font-size:13px;margin-bottom:20px;}
+  .card{background:#fff;border-radius:10px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .card h2{font-size:16px;margin:0 0 12px;}
+  .row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed #eee;font-size:14px;}
+  .row:last-child{border-bottom:none;}
+  .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;margin-top:5px;background:#bbb;}
+  .ok .dot{background:#22c55e;} .bad .dot{background:#ef4444;} .warn .dot{background:#f59e0b;}
+  .k{flex:0 0 170px;color:#555;}
+  .v{flex:1;word-break:break-all;}
+  .v code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:12px;}
+  .detail{color:#666;font-size:12px;margin-top:4px;white-space:pre-wrap;word-break:break-all;}
+  button{background:#165DFF;color:#fff;border:none;border-radius:6px;padding:9px 18px;font-size:14px;cursor:pointer;}
+  button.gray{background:#64748b;}
+  input{width:100%;padding:9px 10px;border:1px solid #d5dbe3;border-radius:6px;font-size:14px;margin-bottom:10px;box-sizing:border-box;}
+  a.btn{display:inline-block;background:#0ea5e9;color:#fff;text-decoration:none;border-radius:6px;padding:9px 16px;font-size:14px;margin-right:8px;}
+  .tip{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>网站运行自检</h1>
+  <div class="sub">本页用于定位“商品不显示 / 登录后跳页掉线”。把本页结果截图发给技术支持即可。</div>
+
+  <div id="protoWarn" class="tip" style="display:none;margin-bottom:16px;">
+    <b>检测到你正在用双击文件（file://）方式打开。</b><br>
+    这种方式下浏览器可能限制登录状态保存和跨页共享，导致“跳页掉线”。请改用 GitHub Pages 网址，或在项目目录运行本地服务器后通过 http://localhost 访问。
+  </div>
+
+  <div class="card">
+    <h2>一、基础环境</h2>
+    <div id="env"></div>
+  </div>
+
+  <div class="card">
+    <h2>二、云端连接与数据</h2>
+    <div id="cloud"></div>
+  </div>
+
+  <div class="card">
+    <h2>三、登录会话（跨页保持的关键）</h2>
+    <div id="auth"></div>
+    <div style="margin-top:14px;">
+      <button onclick="checkSession()">重新检测登录状态</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>四、在本页直接登录测试</h2>
+    <p style="font-size:13px;color:#666;margin:0 0 12px;">输入管理员邮箱密码登录，成功后下方会显示会话，并确认是否写入本地存储。然后点下面的按钮跳转，验证是否掉线。</p>
+    <input id="email" type="text" placeholder="管理员邮箱">
+    <input id="pwd" type="password" placeholder="密码">
+    <button onclick="doLogin()">登录并写入会话</button>
+    <button class="gray" onclick="doLogout()">退出登录</button>
+    <div id="loginMsg" class="detail" style="margin-top:10px;"></div>
+    <div style="margin-top:14px;">
+      <a class="btn" href="pages/product.html">打开产品页</a>
+      <a class="btn" href="pages/admin-order.html">打开订单后台</a>
+      <a class="btn" href="index.html">回到首页</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/supabase.min.js"></script>
+<script>
+var SUPA_URL = 'https://jhqugxfcvnjrshrewhff.supabase.co';
+var SUPA_KEY = 'sb_publishable_CIr2naTKlCIcV7OMoC9-ig_eZrfnrPI';
+var client = null;
+
+function row(container, level, k, v, detail) {
+  var d = document.createElement('div');
+  d.className = 'row ' + level;
+  d.innerHTML = '<div class="dot"></div><div class="k">' + k + '</div>' +
+    '<div class="v">' + v + (detail ? '<div class="detail">' + detail + '</div>' : '') + '</div>';
+  document.getElementById(container).appendChild(d);
+}
+
+function lsKeys() {
+  var ks = [];
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key.indexOf('supabase') > -1 || key.indexOf('auth') > -1 || key.indexOf('yingwei') > -1) ks.push(key);
+    }
+  } catch (e) { return '读取失败：' + e.message; }
+  return ks.length ? ks.join('\n') : '（无相关键）';
+}
+
+// 环境
+(function () {
+  var proto = location.protocol;
+  if (proto === 'file:') {
+    document.getElementById('protoWarn').style.display = 'block';
+    row('env', 'warn', '访问协议', 'file://（本地文件双击打开）', '建议改用 http(s) 访问');
+  } else {
+    row('env', 'ok', '访问协议', proto);
+  }
+  row('env', 'ok', '当前地址', location.href);
+  row('env', 'ok', '源 Origin', location.origin);
+})();
+
+// SDK + 客户端 + 数据
+(async function () {
+  if (typeof window.supabase === 'undefined') {
+    row('cloud', 'bad', 'Supabase SDK', '未加载', '说明 js/supabase.min.js 没有上传，或路径不对（pages 子目录需用 ../js/）。这会同时导致商品空白和无法保持登录。');
+    row('cloud', 'bad', '数据库 / 会话', '无法检测', 'SDK 缺失');
+    return;
+  }
+  row('cloud', 'ok', 'Supabase SDK', '已加载');
+
+  try {
+    client = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+      auth: { persistSession: true, storage: localStorage, autoRefreshToken: true, detectSessionInUrl: false }
+    });
+    row('cloud', 'ok', '客户端初始化', '成功');
+  } catch (e) {
+    row('cloud', 'bad', '客户端初始化', '失败', e.message);
+    return;
+  }
+
+  // 商品
+  try {
+    var p = await client.from('products').select('*');
+    if (p.error) {
+      row('cloud', 'bad', '商品表 products', '查询报错', p.error.message + '\n' + (p.error.details || ''));
+    } else {
+      row('cloud', 'ok', '商品表 products', '读到 ' + p.data.length + ' 条',
+        p.data.map(function (x) { return x.name; }).join('、'));
+    }
+  } catch (e) {
+    row('cloud', 'bad', '商品表 products', '网络/请求异常', e.message);
+  }
+
+  // 配置
+  try {
+    var c = await client.from('site_config').select('id').eq('id', 1).single();
+    if (c.error) row('cloud', 'warn', '站点配置 site_config', '异常', c.error.message);
+    else row('cloud', 'ok', '站点配置 site_config', '正常（id=1 存在）');
+  } catch (e) {
+    row('cloud', 'warn', '站点配置 site_config', '请求异常', e.message);
+  }
+
+  checkSession();
+})();
+
+async function checkSession() {
+  var box = document.getElementById('auth');
+  box.innerHTML = '';
+  if (!client) { row('auth', 'bad', '会话检测', '客户端未就绪'); return; }
+  try {
+    var r = await client.auth.getSession();
+    var s = r.data.session;
+    if (s) {
+      row('auth', 'ok', '当前会话', '已登录', '用户：' + (s.user && s.user.email) + '\n过期时间：' + new Date(s.expires_at * 1000).toLocaleString());
+    } else {
+      row('auth', 'warn', '当前会话', '未登录（session 为 null）');
+    }
+    row('auth', s ? 'ok' : 'warn', '本地存储中的登录键', 'localStorage', lsKeys());
+  } catch (e) {
+    row('auth', 'bad', '会话检测异常', e.message);
+  }
+}
+
+async function doLogin() {
+  var email = document.getElementById('email').value.trim();
+  var pwd = document.getElementById('pwd').value;
+  var msg = document.getElementById('loginMsg');
+  if (!email || !pwd) { msg.style.color = '#ef4444'; msg.innerText = '请输入邮箱和密码'; return; }
+  msg.style.color = '#555'; msg.innerText = '登录中…';
+  try {
+    var r = await client.auth.signInWithPassword({ email: email, password: pwd });
+    if (r.error) {
+      msg.style.color = '#ef4444';
+      msg.innerText = '登录失败：' + r.error.message + '\n（Invalid login credentials 表示邮箱或密码错误；Email not confirmed 表示账号未在后台确认）';
+      return;
+    }
+    msg.style.color = '#16a34a';
+    msg.innerText = '登录成功，会话已写入 localStorage。现在点下方“打开产品页/订单后台”，看是否仍保持登录。';
+    checkSession();
+  } catch (e) {
+    msg.style.color = '#ef4444';
+    msg.innerText = '请求异常：' + e.message;
+  }
+}
+
+async function doLogout() {
+  if (client) await client.auth.signOut();
+  document.getElementById('loginMsg').innerText = '已退出';
+  checkSession();
+}
+</script>
+</body>
+</html>
