@@ -14,7 +14,7 @@
             <div class="logo" data-ckey="logo">英伟装修材料搬运</div>
             <ul class="nav-list">
                 <li><a href="../index.html" data-ckey="navHome">首页</a></li>
-                <li><a href="products.html" data-ckey="navProducts">产品中心</a></li>
+                <li><a href="product.html" data-ckey="navProducts">产品中心</a></li>
                 <li><a href="about.html" data-ckey="navAbout">关于我们</a></li>
                 <li><a href="news.html" data-ckey="navNews">行业资讯</a></li>
                 <li><a href="about.html#contact" data-ckey="navContact">联系我们</a></li>
@@ -27,24 +27,26 @@
         <h2 class="section-title" data-ckey="orderTitle">订单管理</h2>
 
         <div class="admin-account-card">
-           <div class="admin-account-card">
-  <h3>修改管理员密码</h3>
-  <div class="account-row">
-    <label>当前密码</label>
-    <input type="password" id="oldAdminPwd" placeholder="请输入当前密码">
-  </div>
-  <div class="account-row">
-    <label>新密码</label>
-    <input type="password" id="newAdminPwd" placeholder="至少 6 位">
-  </div>
-  <div class="account-row">
-    <label>确认密码</label>
-    <input type="password" id="newAdminPwd2" placeholder="再次输入新密码">
-  </div>
-  <button class="btn-primary" onclick="updateAdminPassword()">保存密码</button>
-  <p class="account-tip" id="accountTip"></p>
-</div>
-
+            <h3>管理员账号设置</h3>
+            <div class="account-row">
+                <label>当前账号</label>
+                <input type="text" id="curAdminName" readonly>
+            </div>
+            <div class="account-row">
+                <label>新账号</label>
+                <input type="text" id="newAdminName" placeholder="输入新账号">
+            </div>
+            <div class="account-row">
+                <label>新密码</label>
+                <input type="password" id="newAdminPwd" placeholder="至少 6 位">
+            </div>
+            <div class="account-row">
+                <label>确认密码</label>
+                <input type="password" id="newAdminPwd2" placeholder="再次输入新密码">
+            </div>
+            <button class="btn-primary" id="saveAdminBtn">保存账号信息</button>
+            <p class="account-tip" id="accountTip"></p>
+        </div>
 
         <div id="orderList" class="order-list"></div>
     </div>
@@ -71,8 +73,7 @@
             © 2026 英伟装修材料搬运服务部 版权所有
         </div>
     </div>
-    <script src="../js/supabase.js"></script>
-
+    <script src="../js/supabase.min.js"></script>
 
     <script src="../js/common.js"></script>
     <script src="../js/admin-order.js"></script>

@@ -1,148 +1,153 @@
-// 获取全部订单
-async function getAllOrders() {
-  const { data, error } = await sbClient
-    .from('orders')
-    .select('*')
-    .order('create_time', { ascending: false });
-
-  if (error) {
-    console.error('读取订单失败：', error.message);
-    return [];
-  }
-  return data;
+// 数据库订单行 → 前端订单对象
+function rowToOrder(r) {
+    return {
+        id: r.id,
+        goods: r.goods,
+        goodsTotal: Number(r.goods_total).toFixed(2),
+        carryFee: Number(r.carry_fee).toFixed(2),
+        shippingFee: Number(r.shipping_fee).toFixed(2),
+        elevatorExtra: Number(r.extra_fee || 0).toFixed(2),
+        totalPrice: Number(r.total_price).toFixed(2),
+        receiveName: r.receive_name,
+        receivePhone: r.receive_phone,
+        receiveAddress: r.receive_address,
+        elevator: r.elevator || '—',
+        createTime: r.create_time,
+        status: r.status,
+        payStatus: r.pay_status,
+        payMethod: r.pay_method || '—',
+        payTime: r.pay_time || '—'
+    };
 }
 
-// 更新订单状态
-async function updateOrderStatus(orderId, status) {
-  const { error } = await sbClient
-    .from('orders')
-    .update({ status: status })
-    .eq('id', orderId);
-
-  if (error) {
-    alert('更新失败：' + error.message);
-    throw error;
-  }
-}
-
-// 删除订单
-async function deleteOrder(orderId) {
-  const { error } = await sbClient
-    .from('orders')
-    .delete()
-    .eq('id', orderId);
-
-  if (error) {
-    alert('删除失败：' + error.message);
-    throw error;
-  }
+async function getOrders() {
+    if (!sbClient) return [];
+    const { data, error } = await sbClient
+        .from('orders')
+        .select('*')
+        .order('create_time', { ascending: false });
+    if (error) {
+        console.error('读取订单失败：', error.message);
+        return [];
+    }
+    return data.map(rowToOrder);
 }
 
 // 渲染订单列表
 async function renderOrders() {
-  const orders = await getAllOrders();
-  const list = document.getElementById('orderList');
-  if (!list) return;
+    const orderList = document.getElementById('orderList');
+    const orders = await getOrders();
 
-  let html = '';
-  orders.forEach(order => {
-    let goodsHtml = '';
-    order.goods.forEach(item => {
-      goodsHtml += `${item.name} × ${item.num}<br>`;
+    if (orders.length === 0) {
+        orderList.innerHTML = '<div class="empty-order">暂无订单</div>';
+        return;
+    }
+
+    let html = '';
+    orders.forEach(order => {
+        const paid = order.payStatus === '已付款';
+        const payClass = paid ? 'status-done' : 'status-pending';
+        const payText = paid ? '已付款' : '待付款';
+        const statusClass = order.status === '已处理' ? 'status-done' : 'status-pending';
+
+        let goodsHtml = '';
+        order.goods.forEach(item => {
+            const subtotal = (item.price * item.num).toFixed(2);
+            goodsHtml +=
+                '<div class="goods-row">' +
+                '<span>' + item.name + ' × ' + item.num + '</span>' +
+                '<span>¥ ' + subtotal + '</span>' +
+                '</div>';
+        });
+
+        html +=
+            '<div class="order-item">' +
+            '<div class="order-header">' +
+            '<div class="order-info">' +
+            '<span>订单号：' + order.id + '</span>' +
+            '<span>下单时间：' + order.createTime + '</span>' +
+            '<span>支付方式：' + order.payMethod + '</span>' +
+            '<span>付款时间：' + order.payTime + '</span>' +
+            '</div>' +
+            '<div class="btn-group">' +
+            '<span class="status-tag ' + payClass + '">' + payText + '</span>' +
+            '<span class="status-tag ' + statusClass + '">' + order.status + '</span>' +
+            '</div>' +
+            '</div>' +
+            '<div class="order-body">' +
+            '<div class="order-goods">' +
+            '<h4>商品明细</h4>' +
+            goodsHtml +
+            '</div>' +
+            '<div class="order-address">' +
+            '<h4>收货信息</h4>' +
+            '<p>收货人：' + order.receiveName + '</p>' +
+            '<p>联系电话：' + order.receivePhone + '</p>' +
+            '<p>收货地址：' + order.receiveAddress + '</p>' +
+            '<p>电梯情况：' + order.elevator + '</p>' +
+            '<div class="order-fees">' +
+            '<div>商品总价：¥ ' + order.goodsTotal + '</div>' +
+            '<div>搬运费：¥ ' + order.carryFee + '</div>' +
+            '<div>运费：¥ ' + order.shippingFee + '</div>' +
+            '<div>无电梯加价：¥ ' + order.elevatorExtra + '</div>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="order-footer">' +
+            '<span class="total-text">订单总价：¥ ' + order.totalPrice + '</span>' +
+            '<div class="btn-group">' +
+            (paid && order.status !== '已处理'
+                ? '<button class="btn-small btn-done" onclick="markDone(\'' + order.id + '\')">标记已处理</button>'
+                : '') +
+            (!paid ? '<span class="unpaid-tip">未付款，暂不可处理</span>' : '') +
+            '<button class="btn-small btn-del" onclick="delOrder(\'' + order.id + '\')">删除订单</button>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
     });
 
-    html += `
-    <div class="order-card">
-      <div class="order-header">
-        <span>订单号：${order.id}</span>
-        <span>状态：${order.status}</span>
-        <span>支付：${order.pay_status}</span>
-        <span>总价：¥${order.total_price.toFixed(2)}</span>
-      </div>
-      <div class="order-body">
-        <p><strong>商品：</strong><br>${goodsHtml}</p>
-        <p><strong>收货人：</strong>${order.receive_name} ${order.receive_phone}</p>
-        <p><strong>地址：</strong>${order.receive_address} ${order.floor || ''}</p>
-        <p><strong>电梯：</strong>${order.has_elevator || '—'}</p>
-        <p><strong>下单时间：</strong>${new Date(order.create_time).toLocaleString('zh-CN')}</p>
-      </div>
-      <div class="order-footer">
-        <button onclick="handleMarkProcess(${order.id})">标记已处理</button>
-        <button onclick="handleDeleteOrder(${order.id})">删除订单</button>
-      </div>
-    </div>`;
-  });
-
-  list.innerHTML = html;
+    orderList.innerHTML = html;
 }
 
-// 标记已处理
-async function handleMarkProcess(id) {
-  if (!confirm('确定标记为已处理？')) return;
-  await updateOrderStatus(id, '已处理');
-  await renderOrders();
+// 标记已处理（仅已付款订单可操作）
+async function markDone(id) {
+    const orders = await getOrders();
+    const order = orders.find(o => o.id === id);
+    if (!order) return;
+    if (order.payStatus !== '已付款') {
+        alert('该订单尚未付款，不能标记为已处理');
+        return;
+    }
+    await sbClient.from('orders').update({ status: '已处理' }).eq('id', id);
+    await renderOrders();
 }
 
 // 删除订单
-async function handleDeleteOrder(id) {
-  if (!confirm('确定删除该订单？')) return;
-  await deleteOrder(id);
-  await renderOrders();
+async function delOrder(id) {
+    if (!confirm('确定删除该订单吗？')) return;
+    await sbClient.from('orders').delete().eq('id', id);
+    await renderOrders();
 }
 
-// 页面加载
-window.addEventListener('load', async function() {
-  await renderOrders();
-});
-// 页面加载时刷新管理员权限显示
-window.addEventListener('load', async function() {
-  const isAdmin = await checkAdminLogin();
-  if (isAdmin) {
-    document.querySelectorAll('.admin-only').forEach(el => {
-      el.style.display = 'inline-block';
-    });
-  }
-});
-async function updateAdminPassword() {
-  const oldPwd = document.getElementById('oldAdminPwd').value.trim();
-  const newPwd = document.getElementById('newAdminPwd').value.trim();
-  const confirmPwd = document.getElementById('newAdminPwd2').value.trim();
-
-  if (!oldPwd || !newPwd || !confirmPwd) {
-    document.getElementById('accountTip').innerText = '请填写完整信息';
-    return;
-  }
-  if (newPwd.length < 6) {
-    document.getElementById('accountTip').innerText = '新密码至少6位';
-    return;
-  }
-  if (newPwd !== confirmPwd) {
-    document.getElementById('accountTip').innerText = '两次输入的新密码不一致';
-    return;
-  }
-
-  // 验证当前密码
-  const { data: userData } = await sbClient.auth.getUser();
-  const { error: verifyError } = await sbClient.auth.signInWithPassword({
-    email: userData.user.email,
-    password: oldPwd
-  });
-  if (verifyError) {
-    document.getElementById('accountTip').innerText = '当前密码错误';
-    return;
-  }
-
-  // 更新云端密码
-  const { error } = await sbClient.auth.updateUser({
-    password: newPwd
-  });
-
-  if (error) {
-    document.getElementById('accountTip').innerText = '修改失败：' + error.message;
-    return;
-  }
-
-  alert('密码修改成功，请重新登录');
-  await sbClient.auth.signOut();
-  location.href = 'login.html';
+// 渲染当前管理员账号（云端版账号在 Supabase Authentication 后台管理）
+function renderAdminAccount() {
+    document.getElementById('curAdminName').value = getAdmin().username;
 }
+
+// 账号/密码在 Supabase 后台修改，前端仅提示
+function saveAdminAccount() {
+    alert('云端版账号与密码请在 Supabase 后台 Authentication → Users 中修改');
+}
+
+window.addEventListener('load', async function() {
+    await initSession();
+    // 非管理员禁止访问订单后台
+    if (!isAdminLogin()) {
+        alert('请先以管理员身份登录');
+        window.location.href = '../index.html';
+        return;
+    }
+    renderAdminAccount();
+    await renderOrders();
+    document.getElementById('saveAdminBtn').addEventListener('click', saveAdminAccount);
+});
