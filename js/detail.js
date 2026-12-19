@@ -14,7 +14,6 @@ function renderProduct() {
     document.getElementById('detailName').innerText = currentProduct.name;
     document.getElementById('detailPrice').innerText = Number(currentProduct.price).toFixed(2);
     document.getElementById('detailImg').src = imgSrc(currentProduct.img);
-    document.getElementById('zoomImg').src = imgSrc(currentProduct.img);
 
     const specList = document.getElementById('detailSpecList');
     specList.innerHTML = '';
@@ -49,43 +48,28 @@ function renderProduct() {
     }
 }
 
-function bindZoom() {
-    const mainBox = document.querySelector('.main-img-box');
-    const mask = document.querySelector('.zoom-mask');
-    const windowBox = document.querySelector('.zoom-window');
-    const zoomImg = document.getElementById('zoomImg');
+// 点击主图，全屏灯箱放大
+function bindLightbox() {
+    const box = document.getElementById('mainImgBox');
+    const lightbox = document.getElementById('imgLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const closeBtn = document.getElementById('lightboxClose');
 
-    const boxW = mainBox.offsetWidth;
-    const boxH = mainBox.offsetHeight;
-    const maskW = mask.offsetWidth;
-    const maskH = mask.offsetHeight;
-    const ratio = zoomImg.offsetWidth / boxW;
-
-    mainBox.addEventListener('mouseenter', function() {
-        mask.style.display = 'block';
-        windowBox.style.display = 'block';
+    box.addEventListener('click', function() {
+        lightboxImg.src = document.getElementById('detailImg').src;
+        lightbox.classList.add('open');
     });
 
-    mainBox.addEventListener('mousemove', function(e) {
-        const rect = mainBox.getBoundingClientRect();
-        let x = e.clientX - rect.left;
-        let y = e.clientY - rect.top;
+    const closeBox = function() {
+        lightbox.classList.remove('open');
+    };
 
-        let maskLeft = x - maskW / 2;
-        let maskTop = y - maskH / 2;
-        maskLeft = Math.max(0, Math.min(maskLeft, boxW - maskW));
-        maskTop = Math.max(0, Math.min(maskTop, boxH - maskH));
-
-        mask.style.left = maskLeft + 'px';
-        mask.style.top = maskTop + 'px';
-
-        zoomImg.style.left = -(maskLeft * ratio) + 'px';
-        zoomImg.style.top = -(maskTop * ratio) + 'px';
+    closeBtn.addEventListener('click', closeBox);
+    lightbox.addEventListener('click', function(e) {
+        if (e.target === lightbox) closeBox();
     });
-
-    mainBox.addEventListener('mouseleave', function() {
-        mask.style.display = 'none';
-        windowBox.style.display = 'none';
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeBox();
     });
 }
 
@@ -135,5 +119,5 @@ function editProductFromDetail() {
 
 window.addEventListener('load', function() {
     renderProduct();
-    bindZoom();
+    bindLightbox();
 });

@@ -299,6 +299,70 @@ img {
     border: 1px solid #ddd;
 }
 
+/* ========== 收银台（演示支付） ========== */
+.pay-box {
+    text-align: center;
+}
+.pay-amount {
+    font-size: 15px;
+    color: var(--gray-color);
+    margin: 10px 0;
+}
+.pay-amount span {
+    color: var(--secondary-color);
+    font-size: 26px;
+    font-weight: bold;
+}
+.pay-order-no {
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 15px;
+}
+.pay-methods {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+.pay-methods label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+.pay-qrcode {
+    margin-bottom: 18px;
+}
+.qr-placeholder {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background:
+        repeating-conic-gradient(#333 0 25%, #fff 0 50%) 0 0 / 20px 20px;
+    position: relative;
+}
+.qr-placeholder::after {
+    content: '收款码';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.85);
+    color: #333;
+    font-size: 14px;
+}
+.pay-qrcode p {
+    font-size: 12px;
+    color: #999;
+}
+.pay-box .modal-btns {
+    justify-content: center;
+}
+
 /* ========== 管理员编辑弹窗 ========== */
 .modal-mask {
     position: fixed;

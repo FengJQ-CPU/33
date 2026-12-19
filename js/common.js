@@ -148,6 +148,20 @@ function saveSiteContent(content) {
     localStorage.setItem('yingwei_siteContent', JSON.stringify(content));
 }
 
+// ========== 站点计价配置（无电梯加价等，localStorage 持久化） ==========
+const DEFAULT_CONFIG = {
+    elevatorExtraFee: 10   // 无电梯（楼梯房）额外搬运加价（元），管理员可在前端修改
+};
+
+function getSiteConfig() {
+    const saved = JSON.parse(localStorage.getItem('yingwei_config')) || {};
+    return Object.assign({}, DEFAULT_CONFIG, saved);
+}
+
+function saveSiteConfig(cfg) {
+    localStorage.setItem('yingwei_config', JSON.stringify(cfg));
+}
+
 // 把配置文字渲染到所有带 data-ckey 的元素
 function renderSiteContent() {
     const content = getSiteContent();

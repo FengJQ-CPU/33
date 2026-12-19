@@ -47,6 +47,10 @@
                     <span>运费</span>
                     <span>¥ <span id="shippingFee">0.00</span></span>
                 </div>
+                <div class="price-row">
+                    <span>无电梯加价</span>
+                    <span>¥ <span id="elevatorExtra">0.00</span></span>
+                </div>
                 <div class="price-row total">
                     <span>订单总价</span>
                     <span class="price-num">¥ <span id="orderTotal">0.00</span></span>
@@ -57,6 +61,12 @@
                     <input type="text" id="receiveName" placeholder="收货人姓名">
                     <input type="text" id="receivePhone" placeholder="联系电话">
                     <input type="text" id="receiveAddress" placeholder="详细地址">
+                    <div class="elevator-row">
+                        <span class="elevator-label">电梯情况</span>
+                        <label><input type="radio" name="elevator" value="有电梯" checked> 有电梯</label>
+                        <label><input type="radio" name="elevator" value="无电梯"> 无电梯（楼梯房）</label>
+                        <button type="button" class="fee-setting-btn" id="elevatorFeeBtn" style="display:none;">加价设置</button>
+                    </div>
                 </div>
 
                 <button class="submit-order-btn" id="submitOrder">提交订单</button>

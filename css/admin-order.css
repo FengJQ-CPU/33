@@ -114,6 +114,11 @@
     background: #f5f5f5;
     color: var(--gray-color);
 }
+.unpaid-tip {
+    font-size: 12px;
+    color: #c62828;
+    align-self: center;
+}
 .empty-order {
     text-align: center;
     padding: 80px 0;

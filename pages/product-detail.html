@@ -29,12 +29,8 @@
     <div class="container">
         <div class="detail-main">
             <div class="gallery">
-                <div class="main-img-box">
+                <div class="main-img-box" id="mainImgBox" title="点击放大查看">
                     <img id="detailImg" src="../images/products/board.jpg" alt="商品主图">
-                    <div class="zoom-mask"></div>
-                </div>
-                <div class="zoom-window">
-                    <img id="zoomImg" src="../images/products/board.jpg" alt="放大图">
                 </div>
             </div>
 
@@ -97,6 +93,11 @@
         <div class="copyright">
             © 2026 英伟装修材料搬运服务部 版权所有
         </div>
+    </div>
+
+    <div class="img-lightbox" id="imgLightbox">
+        <span class="lightbox-close" id="lightboxClose">&times;</span>
+        <img id="lightboxImg" src="" alt="商品放大图">
     </div>
 
     <script src="../js/common.js"></script>
