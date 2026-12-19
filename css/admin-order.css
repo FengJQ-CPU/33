@@ -126,6 +126,51 @@
     font-size: 15px;
 }
 
+/* 管理员账号设置卡片 */
+.admin-account-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.admin-account-card h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+    color: var(--text-color);
+}
+.account-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+}
+.account-row label {
+    width: 80px;
+    color: var(--gray-color);
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.account-row input {
+    flex: 1;
+    max-width: 320px;
+    height: 36px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0 10px;
+    outline: none;
+}
+.account-tip {
+    margin-top: 10px;
+    font-size: 13px;
+}
+.account-tip.ok {
+    color: #2e7d32;
+}
+.account-tip.err {
+    color: #c62828;
+}
+
 @media (max-width: 768px) {
     .order-body {
         flex-direction: column;
@@ -142,5 +187,14 @@
         margin-right: 15px;
         display: inline-block;
         margin-bottom: 5px;
+    }
+    .account-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .account-row input {
+        max-width: 100%;
+        width: 100%;
     }
 }

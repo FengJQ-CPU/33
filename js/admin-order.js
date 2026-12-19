@@ -1,120 +1,96 @@
-// 读取本地订单
-function getOrders() {
-    return JSON.parse(localStorage.getItem('yingwei_orders')) || [];
+// 获取全部订单
+async function getAllOrders() {
+  const { data, error } = await sbClient
+    .from('orders')
+    .select('*')
+    .order('create_time', { ascending: false });
+
+  if (error) {
+    console.error('读取订单失败：', error.message);
+    return [];
+  }
+  return data;
 }
 
-function saveOrders(orders) {
-    localStorage.setItem('yingwei_orders', JSON.stringify(orders));
-}
+// 更新订单状态
+async function updateOrderStatus(orderId, status) {
+  const { error } = await sbClient
+    .from('orders')
+    .update({ status: status })
+    .eq('id', orderId);
 
-// 渲染订单列表
-function renderOrders() {
-    const orderList = document.getElementById('orderList');
-    const orders = getOrders();
-
-    if (orders.length === 0) {
-        orderList.innerHTML = '<div class="empty-order">暂无订单</div>';
-        return;
-    }
-
-    let html = '';
-    orders.forEach(order => {
-        const paid = order.payStatus === '已付款';
-        const payClass = paid ? 'status-done' : 'status-pending';
-        const payText = paid ? '已付款' : '待付款';
-        const payMethod = order.payMethod || '—';
-        const payTime = order.payTime || '—';
-        const statusClass = order.status === '已处理' ? 'status-done' : 'status-pending';
-
-        let goodsHtml = '';
-        order.goods.forEach(item => {
-            const subtotal = (item.price * item.num).toFixed(2);
-            goodsHtml +=
-                '<div class="goods-row">' +
-                '<span>' + item.name + ' × ' + item.num + '</span>' +
-                '<span>¥ ' + subtotal + '</span>' +
-                '</div>';
-        });
-
-        html +=
-            '<div class="order-item">' +
-            '<div class="order-header">' +
-            '<div class="order-info">' +
-            '<span>订单号：' + order.id + '</span>' +
-            '<span>下单时间：' + order.createTime + '</span>' +
-            '<span>支付方式：' + payMethod + '</span>' +
-            '<span>付款时间：' + payTime + '</span>' +
-            '</div>' +
-            '<div class="btn-group">' +
-            '<span class="status-tag ' + payClass + '">' + payText + '</span>' +
-            '<span class="status-tag ' + statusClass + '">' + order.status + '</span>' +
-            '</div>' +
-            '</div>' +
-            '<div class="order-body">' +
-            '<div class="order-goods">' +
-            '<h4>商品明细</h4>' +
-            goodsHtml +
-            '</div>' +
-            '<div class="order-address">' +
-            '<h4>收货信息</h4>' +
-            '<p>收货人：' + order.receiveName + '</p>' +
-            '<p>联系电话：' + order.receivePhone + '</p>' +
-            '<p>收货地址：' + order.receiveAddress + '</p>' +
-            '<p>电梯情况：' + (order.elevator || '—') + '</p>' +
-            '<div class="order-fees">' +
-            '<div>商品总价：¥ ' + order.goodsTotal + '</div>' +
-            '<div>搬运费：¥ ' + order.carryFee + '</div>' +
-            '<div>运费：¥ ' + order.shippingFee + '</div>' +
-            '<div>无电梯加价：¥ ' + (order.elevatorExtra || '0.00') + '</div>' +
-            '</div>' +
-            '</div>' +
-            '</div>' +
-            '<div class="order-footer">' +
-            '<span class="total-text">订单总价：¥ ' + order.totalPrice + '</span>' +
-            '<div class="btn-group">' +
-            (paid && order.status !== '已处理'
-                ? '<button class="btn-small btn-done" onclick="markDone(\'' + order.id + '\')">标记已处理</button>'
-                : '') +
-            (!paid ? '<span class="unpaid-tip">未付款，暂不可处理</span>' : '') +
-            '<button class="btn-small btn-del" onclick="delOrder(\'' + order.id + '\')">删除订单</button>' +
-            '</div>' +
-            '</div>' +
-            '</div>';
-    });
-
-    orderList.innerHTML = html;
-}
-
-// 标记已处理（仅已付款订单可操作）
-function markDone(id) {
-    const orders = getOrders();
-    const order = orders.find(o => o.id === id);
-    if (order) {
-        if (order.payStatus !== '已付款') {
-            alert('该订单尚未付款，不能标记为已处理');
-            return;
-        }
-        order.status = '已处理';
-        saveOrders(orders);
-        renderOrders();
-    }
+  if (error) {
+    alert('更新失败：' + error.message);
+    throw error;
+  }
 }
 
 // 删除订单
-function delOrder(id) {
-    if (!confirm('确定删除该订单吗？')) return;
-    let orders = getOrders();
-    orders = orders.filter(o => o.id !== id);
-    saveOrders(orders);
-    renderOrders();
+async function deleteOrder(orderId) {
+  const { error } = await sbClient
+    .from('orders')
+    .delete()
+    .eq('id', orderId);
+
+  if (error) {
+    alert('删除失败：' + error.message);
+    throw error;
+  }
 }
 
-window.addEventListener('load', function() {
-    // 非管理员禁止访问订单后台
-    if (!isAdminLogin()) {
-        alert('请先以管理员身份登录');
-        window.location.href = '../index.html';
-        return;
-    }
-    renderOrders();
+// 渲染订单列表
+async function renderOrders() {
+  const orders = await getAllOrders();
+  const list = document.getElementById('orderList');
+  if (!list) return;
+
+  let html = '';
+  orders.forEach(order => {
+    let goodsHtml = '';
+    order.goods.forEach(item => {
+      goodsHtml += `${item.name} × ${item.num}<br>`;
+    });
+
+    html += `
+    <div class="order-card">
+      <div class="order-header">
+        <span>订单号：${order.id}</span>
+        <span>状态：${order.status}</span>
+        <span>支付：${order.pay_status}</span>
+        <span>总价：¥${order.total_price.toFixed(2)}</span>
+      </div>
+      <div class="order-body">
+        <p><strong>商品：</strong><br>${goodsHtml}</p>
+        <p><strong>收货人：</strong>${order.receive_name} ${order.receive_phone}</p>
+        <p><strong>地址：</strong>${order.receive_address} ${order.floor || ''}</p>
+        <p><strong>电梯：</strong>${order.has_elevator || '—'}</p>
+        <p><strong>下单时间：</strong>${new Date(order.create_time).toLocaleString('zh-CN')}</p>
+      </div>
+      <div class="order-footer">
+        <button onclick="handleMarkProcess(${order.id})">标记已处理</button>
+        <button onclick="handleDeleteOrder(${order.id})">删除订单</button>
+      </div>
+    </div>`;
+  });
+
+  list.innerHTML = html;
+}
+
+// 标记已处理
+async function handleMarkProcess(id) {
+  if (!confirm('确定标记为已处理？')) return;
+  await updateOrderStatus(id, '已处理');
+  await renderOrders();
+}
+
+// 删除订单
+async function handleDeleteOrder(id) {
+  if (!confirm('确定删除该订单？')) return;
+  await deleteOrder(id);
+  await renderOrders();
+}
+
+// 页面加载
+window.addEventListener('load', async function() {
+  await renderOrders();
 });

@@ -9,6 +9,7 @@ function getQueryId() {
 function renderProduct() {
     const id = getQueryId();
     currentProduct = getProductById(id);
+    if (!currentProduct) return;
 
     document.title = currentProduct.name + ' - 英伟装修材料';
     document.getElementById('detailName').innerText = currentProduct.name;
@@ -110,14 +111,18 @@ function editProductFromDetail() {
         { key: 'spec', label: '规格描述', value: currentProduct.spec },
         { key: 'carryFee', label: '搬运费（元/件）', value: currentProduct.carryFee, required: true },
         { key: 'shippingFee', label: '运费（元/件）', value: currentProduct.shippingFee, required: true }
-    ], function(data) {
-        updateProduct(currentProduct.id, data);
+    ], async function(data) {
+        await saveProduct(Object.assign({}, currentProduct, data));
+        await refreshProducts();
         renderProduct();
         alert('商品信息已保存');
     });
 }
 
-window.addEventListener('load', function() {
+window.addEventListener('load', async function() {
+    await initSession();
+    await loadSiteConfig();
+    await refreshProducts();
     renderProduct();
     bindLightbox();
 });

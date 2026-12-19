@@ -1,8 +1,11 @@
-document.getElementById('loginForm').addEventListener('submit', function(e) {
+// 登录处理：管理员走 Supabase Auth，普通访客保留本地校验
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     let isValid = true;
 
     const username = document.getElementById('phone').value.trim();
+    const password = document.getElementById('password').value;
+
     if (!username) {
         document.getElementById('phoneTip').innerText = '请输入账号/手机号';
         isValid = false;
@@ -10,7 +13,6 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
         document.getElementById('phoneTip').innerText = '';
     }
 
-    const password = document.getElementById('password').value;
     if (!password) {
         document.getElementById('pwdTip').innerText = '请输入密码';
         isValid = false;
@@ -23,23 +25,24 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
 
     if (!isValid) return;
 
-    // 校验管理员账号
-    const admin = JSON.parse(localStorage.getItem('yingwei_admin'));
-    if (admin && username === admin.username && password === admin.password) {
-        localStorage.setItem('yingwei_isAdmin', 'true');
-        localStorage.setItem('yingwei_loginUser', '管理员');
-        alert('管理员登录成功！');
-        window.location.href = '../index.html';
-        return;
+    // 1. 先尝试作为管理员登录 Supabase Auth（账号为邮箱）
+    if (sbClient) {
+        const { data, error } = await sbClient.auth.signInWithPassword({ email: username, password });
+        if (!error && data.session) {
+            _isAdmin = true;
+            sessionStorage.setItem('yingwei_loginUser', JSON.stringify({ username: username, role: 'admin' }));
+            alert('管理员登录成功');
+            window.location.href = 'admin-order.html';
+            return;
+        }
     }
 
-    // 校验普通注册用户
+    // 2. 普通访客本地校验（本轮保留本地）
     const users = JSON.parse(localStorage.getItem('yingwei_users')) || [];
     const user = users.find(u => u.phone === username && u.password === password);
     if (user) {
-        localStorage.setItem('yingwei_isAdmin', 'false');
-        localStorage.setItem('yingwei_loginUser', username);
-        alert('登录成功！');
+        localStorage.setItem('yingwei_loginUser', JSON.stringify(user));
+        alert('登录成功');
         window.location.href = '../index.html';
     } else {
         document.getElementById('pwdTip').innerText = '账号或密码错误';
