@@ -32,20 +32,56 @@ let _isAdmin = false;
 let _adminEmail = '';
 
 // 页面加载时拉取登录会话，结果缓存到 _isAdmin
-async function initSession() {
-    if (!sbClient) return;
-    const { data } = await sbClient.auth.getSession();
-    _isAdmin = !!(data && data.session);
-    _adminEmail = (_isAdmin && data.session.user && data.session.user.email) || '';
-    // 监听登录/登出/令牌刷新，自动同步管理员状态，避免跳页后状态丢失
-    sbClient.auth.onAuthStateChange((event, session) => {
-        _isAdmin = !!(session);
-        _adminEmail = (session && session.user && session.user.email) || '';
-        if (document.readyState === 'complete') {
-            renderAdminNav();
-            bindEditable();
-        }
-    });
+// 用同一个 Promise 防止多个脚本并发初始化；首次为空时等待令牌恢复/刷新后重试，避免跨页瞬间误判掉线
+let _sessionPromise = null;
+function initSession() {
+    if (_sessionPromise) return _sessionPromise;
+    _sessionPromise = (async function () {
+        if (!sbClient) return false;
+
+        const apply = function (session) {
+            _isAdmin = !!(session);
+            _adminEmail = (session && session.user && session.user.email) || '';
+        };
+
+        // 监听登录/登出/令牌刷新，自动同步管理员状态
+        sbClient.auth.onAuthStateChange((event, session) => {
+            apply(session);
+            if (document.readyState === 'complete') {
+                try { renderAdminNav(); } catch (e) {}
+                try { bindEditable(); } catch (e) {}
+            }
+        });
+
+        let first = null;
+        try {
+            const r1 = await sbClient.auth.getSession();
+            first = r1.data.session;
+        } catch (e) { console.error('首次获取会话失败：', e); }
+
+        if (first) { apply(first); return true; }
+
+        // 首次为空：可能正在从本地恢复或刷新令牌，等待最多 1.5 秒
+        await new Promise(function (resolve) {
+            let done = false;
+            const finish = function () { if (!done) { done = true; resolve(); } };
+            const timer = setTimeout(finish, 1500);
+            const { data: sub } = sbClient.auth.onAuthStateChange(function (ev, session) {
+                if (session) { clearTimeout(timer); finish(); }
+            });
+        });
+
+        if (_isAdmin) return true;
+
+        // 再主动取一次
+        try {
+            const r2 = await sbClient.auth.getSession();
+            apply(r2.data.session);
+        } catch (e) { console.error('重试获取会话失败：', e); }
+
+        return _isAdmin;
+    })();
+    return _sessionPromise;
 }
 
 function isAdminLogin() {

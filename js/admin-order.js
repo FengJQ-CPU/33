@@ -140,14 +140,15 @@ function saveAdminAccount() {
 }
 
 window.addEventListener('load', async function() {
-    await initSession();
-    // 非管理员禁止访问订单后台
-    if (!isAdminLogin()) {
-        alert('请先以管理员身份登录');
-        window.location.href = '../index.html';
+    const logged = await initSession();
+    // 非管理员禁止访问订单后台（initSession 已等待令牌恢复并重试，避免刷新瞬间误判）
+    if (!logged || !isAdminLogin()) {
+        alert('登录状态已失效，请重新登录');
+        window.location.href = 'login.html';
         return;
     }
     renderAdminAccount();
     await renderOrders();
-    document.getElementById('saveAdminBtn').addEventListener('click', saveAdminAccount);
+    const saveBtn = document.getElementById('saveAdminBtn');
+    if (saveBtn) saveBtn.addEventListener('click', saveAdminAccount);
 });
