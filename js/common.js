@@ -2,12 +2,42 @@
 const SUPABASE_URL = 'https://jhqugxfcvnjrshrewhff.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_CIr2naTKlCIcV7OMoC9-ig_eZrfnrPI';
 
+// 登录态使用 sessionStorage：同一标签页内切页/刷新保持登录，关闭浏览器或标签后需重新登录
+const sessionAuthStorage = {
+    getItem: function (key) {
+        try { return window.sessionStorage.getItem(key); } catch (e) { return null; }
+    },
+    setItem: function (key, value) {
+        try { window.sessionStorage.setItem(key, value); } catch (e) {}
+    },
+    removeItem: function (key) {
+        try { window.sessionStorage.removeItem(key); } catch (e) {}
+    }
+};
+
+// 清理旧版本写在 localStorage 的长期登录态，避免关闭浏览器后仍自动是管理员
+(function clearLegacyLoginStorage() {
+    try {
+        const deadKeys = [];
+        for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (k && (k.indexOf('-auth-token') > -1 ||
+                k === 'yingwei_loginUser' ||
+                k === 'yingwei_isAdmin' ||
+                k === 'yingwei_admin')) {
+                deadKeys.push(k);
+            }
+        }
+        deadKeys.forEach(function (k) { window.localStorage.removeItem(k); });
+    } catch (e) {}
+})();
+
 let sbClient = null;
 if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
     sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
             persistSession: true,
-            storage: localStorage,
+            storage: sessionAuthStorage,
             autoRefreshToken: true,
             detectSessionInUrl: false
         }
@@ -92,6 +122,18 @@ function getAdmin() {
     return { username: _adminEmail || '管理员' };
 }
 
+// 普通登录用户的显示名（登录标记存 sessionStorage，关闭浏览器即失效）
+function getLoginDisplayName() {
+    try {
+        const raw = window.sessionStorage.getItem('yingwei_loginUser');
+        if (!raw) return '';
+        const u = JSON.parse(raw);
+        return (u && (u.username || u.phone)) || '';
+    } catch (e) {
+        return '';
+    }
+}
+
 // 账号在 Supabase Authentication 后台管理，前端不再本地保存密码
 function saveAdmin(admin) {
     // 云端版留空：如需修改邮箱/密码，在 Supabase 后台操作
@@ -102,24 +144,30 @@ function homeUrl() {
     return location.pathname.indexOf('/pages/') > -1 ? '../index.html' : 'index.html';
 }
 
+// 清除 localStorage / sessionStorage 中的全部登录标记（不影响购物车、注册账号）
+function clearLoginStorage() {
+    try {
+        [window.localStorage, window.sessionStorage].forEach(function (store) {
+            const removeKeys = [];
+            for (let i = 0; i < store.length; i++) {
+                const k = store.key(i);
+                if (k && (k.indexOf('-auth-token') > -1 || k === 'yingwei_loginUser' ||
+                    k === 'yingwei_isAdmin' || k === 'yingwei_admin')) {
+                    removeKeys.push(k);
+                }
+            }
+            removeKeys.forEach(function (k) { store.removeItem(k); });
+        });
+    } catch (e) {}
+}
+
 // 同步退出：点击瞬间清除本地登录态并跳转，不等待网络，保证按钮一定有响应
 function logout() {
     _isAdmin = false;
     _adminEmail = '';
 
-    // 立即清除本地会话与旧版登录标记
-    try {
-        const removeKeys = [];
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k.indexOf('-auth-token') > -1 || k === 'yingwei_loginUser' ||
-                k === 'yingwei_isAdmin' || k === 'yingwei_admin') {
-                removeKeys.push(k);
-            }
-        }
-        removeKeys.forEach(function (k) { localStorage.removeItem(k); });
-        sessionStorage.removeItem('yingwei_loginUser');
-    } catch (e) {}
+    // 立即清除会话与旧版登录标记
+    clearLoginStorage();
 
     // 异步通知服务端作废（不等待、不阻塞跳转；即使请求被页面卸载中断也不影响退出）
     try { if (sbClient && sbClient.auth) { sbClient.auth.signOut({ scope: 'local' }).catch(function () {}); } } catch (e) {}
@@ -143,9 +191,9 @@ function renderAdminNav() {
             '<a href="javascript:logout()">退出登录</a>' +
             '<a href="' + pre + 'cart.html" class="cart-btn">购物车</a>';
     } else {
-        const loginUser = localStorage.getItem('yingwei_loginUser');
-        if (loginUser) {
-            html = '<span>欢迎：' + loginUser + '</span>' +
+        const displayName = getLoginDisplayName();
+        if (displayName) {
+            html = '<span>欢迎：' + displayName + '</span>' +
                 '<a href="javascript:logout()" style="color:#666;">退出</a>' +
                 '<a href="' + pre + 'cart.html" class="cart-btn">购物车</a>';
         } else {

@@ -41,7 +41,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
     const users = JSON.parse(localStorage.getItem('yingwei_users')) || [];
     const user = users.find(u => u.phone === username && u.password === password);
     if (user) {
-        localStorage.setItem('yingwei_loginUser', JSON.stringify(user));
+        sessionStorage.setItem('yingwei_loginUser', JSON.stringify(user));
         alert('登录成功');
         window.location.href = '../index.html';
     } else {
