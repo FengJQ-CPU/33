@@ -97,10 +97,34 @@ function saveAdmin(admin) {
     // 云端版留空：如需修改邮箱/密码，在 Supabase 后台操作
 }
 
-async function logout() {
-    if (sbClient) await sbClient.auth.signOut();
+// 返回首页地址：自动适配根目录页面与 pages 子目录页面，避免退出后 404
+function homeUrl() {
+    return location.pathname.indexOf('/pages/') > -1 ? '../index.html' : 'index.html';
+}
+
+// 同步退出：点击瞬间清除本地登录态并跳转，不等待网络，保证按钮一定有响应
+function logout() {
     _isAdmin = false;
-    window.location.href = '../index.html';
+    _adminEmail = '';
+
+    // 立即清除本地会话与旧版登录标记
+    try {
+        const removeKeys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k.indexOf('-auth-token') > -1 || k === 'yingwei_loginUser' ||
+                k === 'yingwei_isAdmin' || k === 'yingwei_admin') {
+                removeKeys.push(k);
+            }
+        }
+        removeKeys.forEach(function (k) { localStorage.removeItem(k); });
+        sessionStorage.removeItem('yingwei_loginUser');
+    } catch (e) {}
+
+    // 异步通知服务端作废（不等待、不阻塞跳转；即使请求被页面卸载中断也不影响退出）
+    try { if (sbClient && sbClient.auth) { sbClient.auth.signOut({ scope: 'local' }).catch(function () {}); } } catch (e) {}
+
+    window.location.href = homeUrl();
 }
 
 function pagePrefix() {
@@ -246,11 +270,15 @@ function getSiteConfig() {
 async function saveSiteConfig(cfg) {
     _siteConfig = Object.assign({}, DEFAULT_CONFIG, cfg);
     if (!sbClient) return;
-    await sbClient.from('site_config').upsert({
+    const { data, error } = await sbClient.from('site_config').upsert({
         id: 1,
         content: _siteConfig,
         updated_at: new Date()
-    });
+    }).select();
+    if (error) throw error;
+    if (!data || !data.length) {
+        throw new Error('数据库未允许写入 site_config（RLS 权限不足，更新 0 行）');
+    }
 }
 
 // 把配置文字渲染到所有带 data-ckey 的元素
@@ -396,31 +424,50 @@ function openModal(title, fields, onSave) {
         '</div>';
     document.body.appendChild(mask);
 
+    const saveBtn = document.getElementById('modalSave');
     document.getElementById('modalCancel').onclick = closeModal;
-    document.getElementById('modalSave').onclick = async function() {
+    saveBtn.onclick = async function() {
         const data = {};
         let valid = true;
-        for (const f of fields) {
-            const el = document.getElementById('modal_' + f.key);
-            if (f.type === 'file') {
-                const file = el.files && el.files[0];
-                if (file) {
-                    data[f.key] = sbClient ? await uploadProductImage(file) : await compressImage(file);
+        try {
+            for (const f of fields) {
+                const el = document.getElementById('modal_' + f.key);
+                if (f.type === 'file') {
+                    const file = el.files && el.files[0];
+                    if (file) {
+                        data[f.key] = sbClient ? await uploadProductImage(file) : await compressImage(file);
+                    } else {
+                        data[f.key] = f.value || '';
+                    }
                 } else {
-                    data[f.key] = f.value || '';
+                    const val = el.value.trim();
+                    data[f.key] = val;
+                    if (f.required && !val) valid = false;
                 }
-            } else {
-                const val = el.value.trim();
-                data[f.key] = val;
-                if (f.required && !val) valid = false;
             }
+        } catch (e) {
+            alert('读取或上传图片失败：' + (e.message || e));
+            return;
         }
+
         if (!valid) {
             alert('请填写必填项');
             return;
         }
-        onSave(data);
-        closeModal();
+
+        const oldText = saveBtn.innerText;
+        saveBtn.disabled = true;
+        saveBtn.innerText = '保存中…';
+        try {
+            if (onSave) await onSave(data);
+            closeModal();
+        } catch (e) {
+            console.error('保存失败：', e);
+            const msg = (e && e.message) ? e.message : String(e);
+            alert('保存失败：' + msg + '\n\n若提示权限、RLS、row-level security 或更新后不生效，请在 Supabase 的 SQL Editor 执行随包提供的权限修复 SQL。');
+            saveBtn.disabled = false;
+            saveBtn.innerText = oldText;
+        }
     };
 }
 

@@ -15,6 +15,7 @@ function rowToProduct(r) {
 }
 
 function productToRow(p) {
+    // 仅提交 products 表真实存在的列（该表无 params 列，不能写入，否则报错）
     return {
         name: p.name,
         price: Number(p.price) || 0,
@@ -23,8 +24,7 @@ function productToRow(p) {
         carry_fee: Number(p.carryFee) || 0,
         shipping_fee: Number(p.shippingFee) || 0,
         image: p.img || '',
-        description: p.desc || '',
-        params: p.params || []
+        description: p.desc || ''
     };
 }
 
@@ -67,17 +67,29 @@ async function saveProduct(data) {
         params: data.params || []
     });
     if (data.id) {
-        const { error } = await sbClient.from('products').update(row).eq('id', data.id);
+        const { data: updated, error } = await sbClient
+            .from('products').update(row).eq('id', data.id).select();
         if (error) throw error;
+        if (!updated || !updated.length) {
+            throw new Error('没有商品被更新（可能是 RLS 写权限不足，或该商品不存在）');
+        }
     } else {
-        const { error } = await sbClient.from('products').insert([row]);
+        const { data: inserted, error } = await sbClient
+            .from('products').insert([row]).select();
         if (error) throw error;
+        if (!inserted || !inserted.length) {
+            throw new Error('商品未被写入（可能是 RLS 新增权限不足）');
+        }
     }
 }
 
 async function deleteProductById(id) {
-    const { error } = await sbClient.from('products').delete().eq('id', id);
+    const { data: deleted, error } = await sbClient
+        .from('products').delete().eq('id', id).select();
     if (error) throw error;
+    if (!deleted || !deleted.length) {
+        throw new Error('没有商品被删除（可能是 RLS 删除权限不足）');
+    }
 }
 
 // ========== 列表渲染 ==========
@@ -177,8 +189,12 @@ function addProduct() {
 // ========== 删除产品 ==========
 async function deleteProduct(id) {
     if (!confirm('确定删除该产品吗？')) return;
-    await deleteProductById(id);
-    await renderProductList();
+    try {
+        await deleteProductById(id);
+        await renderProductList();
+    } catch (e) {
+        alert('删除失败：' + (e.message || e) + '\n若为权限/RLS 提示，请执行随包提供的权限修复 SQL。');
+    }
 }
 
 // ========== 分类筛选 ==========

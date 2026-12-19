@@ -154,7 +154,14 @@ document.getElementById('submitOrder').addEventListener('click', async function(
 
     const { data: inserted, error } = await sbClient.from('orders').insert([row]).select();
     if (error) {
-        alert('下单失败：' + error.message);
+        const msg = error.message || '';
+        if (error.code === '42501' || /row-level security/i.test(msg)) {
+            alert('下单失败：数据库还没开放订单写入权限。\n请在 Supabase 后台 SQL Editor 运行一次「一键修复数据库.sql」后重试。');
+        } else if (/Could not find the .* column/i.test(msg)) {
+            alert('下单失败：订单表缺少字段。\n请在 Supabase 后台 SQL Editor 运行一次「一键修复数据库.sql」后重试。\n\n原始信息：' + msg);
+        } else {
+            alert('下单失败：' + msg);
+        }
         return;
     }
     const saved = inserted[0];
@@ -194,11 +201,16 @@ function openPayModal(order) {
 
 async function confirmPay() {
     const method = document.querySelector('input[name="payMethod"]:checked').value;
-    await sbClient.from('orders').update({
+    const { error } = await sbClient.from('orders').update({
         pay_status: '已付款',
         pay_method: method,
         pay_time: new Date().toISOString()
     }).eq('id', pendingOrderId);
+
+    if (error) {
+        alert('支付状态更新失败：' + error.message + '\n若提示缺少 pay_method/pay_time 等列，请执行随包的 orders 补列 SQL。');
+        return;
+    }
 
     closePayModal();
 
