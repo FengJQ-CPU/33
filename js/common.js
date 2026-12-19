@@ -3,14 +3,23 @@ const SUPABASE_URL = 'https://jhqugxfcvnjrshrewhff.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_CIr2naTKlCIcV7OMoC9-ig_eZrfnrPI';
 // ==================================================
 
-// 初始化Supabase客户端（新增会话持久化，跨页面不丢失登录）
-const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    persistSession: true,
-    storage: localStorage,
-    autoRefreshToken: true
-  }
-});
+// 初始化Supabase客户端
+let sbClient;
+try {
+  sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      storage: localStorage,
+      autoRefreshToken: true
+    }
+  });
+} catch (e) {
+  // 浏览器拦截存储时，降级使用内存模式
+  sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false }
+  });
+}
+
 
 // ========== 网站配置云端读写 ==========
 async function getSiteConfig() {
