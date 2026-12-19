@@ -103,3 +103,46 @@ window.addEventListener('load', async function() {
     });
   }
 });
+async function updateAdminPassword() {
+  const oldPwd = document.getElementById('oldAdminPwd').value.trim();
+  const newPwd = document.getElementById('newAdminPwd').value.trim();
+  const confirmPwd = document.getElementById('newAdminPwd2').value.trim();
+
+  if (!oldPwd || !newPwd || !confirmPwd) {
+    document.getElementById('accountTip').innerText = '请填写完整信息';
+    return;
+  }
+  if (newPwd.length < 6) {
+    document.getElementById('accountTip').innerText = '新密码至少6位';
+    return;
+  }
+  if (newPwd !== confirmPwd) {
+    document.getElementById('accountTip').innerText = '两次输入的新密码不一致';
+    return;
+  }
+
+  // 验证当前密码
+  const { data: userData } = await sbClient.auth.getUser();
+  const { error: verifyError } = await sbClient.auth.signInWithPassword({
+    email: userData.user.email,
+    password: oldPwd
+  });
+  if (verifyError) {
+    document.getElementById('accountTip').innerText = '当前密码错误';
+    return;
+  }
+
+  // 更新云端密码
+  const { error } = await sbClient.auth.updateUser({
+    password: newPwd
+  });
+
+  if (error) {
+    document.getElementById('accountTip').innerText = '修改失败：' + error.message;
+    return;
+  }
+
+  alert('密码修改成功，请重新登录');
+  await sbClient.auth.signOut();
+  location.href = 'login.html';
+}

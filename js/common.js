@@ -1,28 +1,38 @@
-// ========== 配置项：填入你的Supabase信息 ==========
+// ========== 已填入你的Supabase信息 ==========
 const SUPABASE_URL = 'https://jhqugxfcvnjrshrewhff.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_CIr2naTKlCIcV7OMoC9-ig_eZrfnrPI';
 // ==================================================
 
-// 初始化Supabase客户端
+// 全局唯一客户端实例
 let sbClient;
-try {
+
+// 初始化Supabase客户端
+(function initSupabase() {
+  if (!window.supabase) {
+    console.error('错误：supabase.js 未加载');
+    return;
+  }
+
   sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       persistSession: true,
       storage: localStorage,
-      autoRefreshToken: true
+      autoRefreshToken: true,
+      detectSessionInUrl: false
     }
   });
-} catch (e) {
-  // 浏览器拦截存储时，降级使用内存模式
-  sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: false }
-  });
-}
 
+  // 监听登录状态变化，自动同步UI
+  sbClient.auth.onAuthStateChange(() => {
+    if (document.readyState === 'complete') {
+      refreshAdminUI();
+    }
+  });
+})();
 
 // ========== 网站配置云端读写 ==========
 async function getSiteConfig() {
+  if (!sbClient) return {};
   const { data, error } = await sbClient
     .from('site_config')
     .select('content')
@@ -37,6 +47,7 @@ async function getSiteConfig() {
 }
 
 async function updateSiteConfig(content) {
+  if (!sbClient) return;
   const { error } = await sbClient
     .from('site_config')
     .update({ 
@@ -52,15 +63,18 @@ async function updateSiteConfig(content) {
 }
 
 // ========== 管理员登录鉴权 ==========
-// 获取当前登录状态
 async function checkAdminLogin() {
+  if (!sbClient) return false;
   const { data } = await sbClient.auth.getSession();
   return data.session ? true : false;
 }
 
-// 管理员登录
 async function adminLogin(email, password) {
-  const { data, error } = await sbClient.auth.signInWithPassword({
+  if (!sbClient) {
+    alert('客户端未初始化');
+    return false;
+  }
+  const { error } = await sbClient.auth.signInWithPassword({
     email: email,
     password: password
   });
@@ -72,18 +86,24 @@ async function adminLogin(email, password) {
   return true;
 }
 
-// 管理员退出登录（已修复路径）
 async function adminLogout() {
+  if (!sbClient) return;
   await sbClient.auth.signOut();
   location.href = '../index.html';
 }
 
-// 页面加载时，自动判断并显示管理员专属元素
-window.addEventListener('load', async function() {
+// ========== 管理员UI刷新 ==========
+async function refreshAdminUI() {
   const isAdmin = await checkAdminLogin();
-  if (isAdmin) {
-    document.querySelectorAll('.admin-only').forEach(el => {
-      el.style.display = 'inline-block';
-    });
-  }
-});
+  const adminElements = document.querySelectorAll('.admin-only');
+  adminElements.forEach(el => {
+    el.style.display = isAdmin ? 'inline-block' : 'none';
+  });
+}
+
+// 页面加载完成自动执行
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', refreshAdminUI);
+} else {
+  refreshAdminUI();
+}
