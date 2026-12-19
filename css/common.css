@@ -1,0 +1,355 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Microsoft Yahei", sans-serif;
+}
+a {
+    text-decoration: none;
+    color: #333;
+}
+li {
+    list-style: none;
+}
+img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+:root {
+    --primary-color: #165DFF;
+    --secondary-color: #FF7D00;
+    --text-color: #333;
+    --gray-color: #666;
+    --border-color: #eee;
+    --bg-color: #f5f7fa;
+}
+
+.header {
+    width: 100%;
+    height: 80px;
+    border-bottom: 1px solid var(--border-color);
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+.nav {
+    width: 1200px;
+    margin: 0 auto;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+.nav-list {
+    display: flex;
+    gap: 40px;
+}
+.nav-list a {
+    font-size: 15px;
+    transition: color 0.3s;
+}
+.nav-list a:hover,
+.nav-list a.active {
+    color: var(--primary-color);
+}
+.nav-right {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-size: 14px;
+}
+.cart-btn {
+    background: var(--secondary-color);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+.cart-btn:hover {
+    background: #e67000;
+    color: #fff;
+}
+
+.container {
+    width: 1200px;
+    margin: 50px auto;
+}
+.section-title {
+    text-align: center;
+    font-size: 28px;
+    color: var(--text-color);
+    margin-bottom: 40px;
+    position: relative;
+}
+.section-title::after {
+    content: '';
+    display: block;
+    width: 50px;
+    height: 3px;
+    background: var(--primary-color);
+    margin: 12px auto 0;
+}
+
+.footer {
+    width: 100%;
+    background: #2c3e50;
+    color: #fff;
+    padding: 40px 0 20px;
+    margin-top: 80px;
+}
+.footer-content {
+    width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+}
+.footer-item h4 {
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+.footer-item p {
+    line-height: 2;
+    color: #ccc;
+    font-size: 14px;
+}
+.copyright {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid #445566;
+    margin-top: 30px;
+    color: #999;
+    font-size: 12px;
+}
+
+.btn-primary {
+    display: inline-block;
+    background: var(--primary-color);
+    color: #fff;
+    padding: 10px 25px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+.btn-primary:hover {
+    background: #0e4bcc;
+    color: #fff;
+}
+.btn-orange {
+    display: inline-block;
+    background: var(--secondary-color);
+    color: #fff;
+    padding: 10px 25px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+.btn-orange:hover {
+    background: #e67000;
+    color: #fff;
+}
+
+/* ========== 响应式适配（平板 ≤768px） ========== */
+@media (max-width: 768px) {
+    .container {
+        width: 100%;
+        margin: 30px 0;
+        padding: 0 15px;
+    }
+    .header {
+        height: auto;
+        position: static;
+    }
+    .nav {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 15px;
+        height: auto;
+    }
+    .nav-list {
+        gap: 18px;
+        flex-wrap: wrap;
+        order: 3;
+        width: 100%;
+    }
+    .nav-right {
+        margin-left: auto;
+    }
+    .section-title {
+        font-size: 22px;
+        margin-bottom: 25px;
+    }
+    .footer-content {
+        width: 100%;
+        flex-direction: column;
+        gap: 25px;
+        padding: 0 15px;
+    }
+}
+
+/* ========== 响应式适配（手机 ≤640px） ========== */
+@media (max-width: 640px) {
+    body {
+        font-size: 15px;
+    }
+    .nav {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .nav-list {
+        gap: 15px;
+    }
+    .nav-list a {
+        font-size: 14px;
+    }
+    .section-title {
+        font-size: 20px;
+    }
+    input, textarea, select {
+        font-size: 16px;
+    }
+    .admin-edit-btn {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+}
+
+/* ========== 管理员标识与编辑按钮 ========== */
+.admin-tag {
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 14px;
+}
+.admin-edit-btn {
+    font-size: 13px;
+    padding: 6px 12px;
+    background: #fff;
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    border-radius: 4px;
+    cursor: pointer;
+}
+.admin-edit-btn:hover {
+    background: #f0f5ff;
+}
+.admin-del-btn {
+    font-size: 13px;
+    padding: 6px 12px;
+    background: #fff;
+    color: #f56c6c;
+    border: 1px solid #f56c6c;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.admin-del-btn:hover {
+    background: #fef0f0;
+}
+.item-btns {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* 可编辑元素：保留换行，编辑按钮定位右上角 */
+.editable {
+    position: relative;
+    white-space: pre-line;
+}
+.editable-inline {
+    position: static;
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+    font-size: 12px;
+    padding: 2px 8px;
+}
+.modal-field textarea {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+}
+.modal-field textarea:focus {
+    border-color: var(--primary-color);
+}
+.modal-img-preview {
+    display: block;
+    margin-top: 8px;
+    width: 100%;
+    max-height: 160px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+}
+
+/* ========== 管理员编辑弹窗 ========== */
+.modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.modal-box {
+    width: 380px;
+    max-width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+.modal-box h3 {
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: var(--text-color);
+}
+.modal-field {
+    margin-bottom: 16px;
+}
+.modal-field label {
+    display: block;
+    font-size: 14px;
+    color: var(--gray-color);
+    margin-bottom: 8px;
+}
+.modal-field input,
+.modal-field select {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0 10px;
+    outline: none;
+    background: #fff;
+}
+.modal-field input:focus,
+.modal-field select:focus {
+    border-color: var(--primary-color);
+}
+.modal-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}

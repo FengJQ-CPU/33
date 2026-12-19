@@ -1,0 +1,139 @@
+.page-main {
+    display: flex;
+    gap: 30px;
+}
+
+.category-side {
+    width: 220px;
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px 0;
+    height: fit-content;
+}
+.category-side h3 {
+    padding: 0 20px 15px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 18px;
+}
+.category-list {
+    padding: 10px 0;
+}
+.category-list li {
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+.category-list li:hover,
+.category-list li.active {
+    background: #f0f5ff;
+    color: var(--primary-color);
+}
+
+.product-right {
+    flex: 1;
+}
+.product-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+}
+.product-list-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+.product-item {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    transition: box-shadow 0.3s;
+}
+.product-item:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+.product-item-img {
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+}
+.product-item-info {
+    padding: 15px;
+}
+.product-item-info h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
+    color: var(--text-color);
+}
+.product-item-info .spec {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 6px;
+}
+.product-item-info .fee {
+    font-size: 12px;
+    color: var(--secondary-color);
+    margin-bottom: 10px;
+}
+.product-item-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.product-price {
+    color: var(--secondary-color);
+    font-size: 20px;
+    font-weight: bold;
+}
+.add-cart-btn {
+    font-size: 13px;
+    padding: 6px 12px;
+    background: var(--primary-color);
+    color: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+}
+
+/* ========== 响应式：平板 ≤768px ========== */
+@media (max-width: 768px) {
+    .page-main {
+        flex-direction: column;
+    }
+    .category-side {
+        width: 100%;
+    }
+    .category-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 15px;
+    }
+    .category-list li {
+        padding: 8px 12px;
+        background: #f5f7fa;
+        border-radius: 4px;
+    }
+    .product-list-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+}
+
+/* ========== 响应式：手机 ≤640px ========== */
+@media (max-width: 640px) {
+    .product-list-grid {
+        grid-template-columns: 1fr;
+    }
+    .product-item-bottom {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .item-btns {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+}

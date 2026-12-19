@@ -1,0 +1,141 @@
+.order-list {
+    margin-top: 20px;
+}
+.order-item {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    background: #fff;
+    overflow: hidden;
+}
+.order-header {
+    padding: 15px 20px;
+    background: var(--bg-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.order-info {
+    font-size: 14px;
+    color: var(--gray-color);
+}
+.order-info span {
+    margin-right: 25px;
+}
+.status-tag {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+.status-pending {
+    background: #fff1e8;
+    color: var(--secondary-color);
+}
+.status-done {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+.order-body {
+    padding: 20px;
+    display: flex;
+    gap: 40px;
+}
+.order-goods {
+    flex: 1;
+}
+.order-goods h4 {
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: var(--text-color);
+}
+.goods-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed #f0f0f0;
+    font-size: 14px;
+    color: var(--text-color);
+}
+.order-address {
+    width: 280px;
+    flex-shrink: 0;
+    border-left: 1px solid #f0f0f0;
+    padding-left: 30px;
+}
+.order-address h4 {
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: var(--text-color);
+}
+.order-address p {
+    font-size: 14px;
+    color: var(--gray-color);
+    line-height: 1.9;
+}
+.order-fees {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--gray-color);
+    line-height: 1.8;
+}
+.order-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.total-text {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--secondary-color);
+}
+.btn-group {
+    display: flex;
+    gap: 10px;
+}
+.btn-small {
+    padding: 6px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.btn-done {
+    background: var(--primary-color);
+    color: #fff;
+}
+.btn-del {
+    background: #f5f5f5;
+    color: var(--gray-color);
+}
+.empty-order {
+    text-align: center;
+    padding: 80px 0;
+    color: #999;
+    font-size: 15px;
+}
+
+@media (max-width: 768px) {
+    .order-body {
+        flex-direction: column;
+        gap: 20px;
+    }
+    .order-address {
+        width: 100%;
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid #f0f0f0;
+        padding-top: 15px;
+    }
+    .order-info span {
+        margin-right: 15px;
+        display: inline-block;
+        margin-bottom: 5px;
+    }
+}

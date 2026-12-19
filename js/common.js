@@ -1,0 +1,322 @@
+// ========== 公共方法 ==========
+function getCartCount() {
+    const cart = JSON.parse(localStorage.getItem('yingwei_cart')) || [];
+    let count = 0;
+    cart.forEach(item => {
+        count += item.num;
+    });
+    return count;
+}
+
+// ========== 管理员账号 ==========
+const DEFAULT_ADMIN = { username: 'admin', password: '123456' };
+
+function initAdminAndConfig() {
+    if (!localStorage.getItem('yingwei_admin')) {
+        localStorage.setItem('yingwei_admin', JSON.stringify(DEFAULT_ADMIN));
+    }
+}
+
+function isAdminLogin() {
+    return localStorage.getItem('yingwei_isAdmin') === 'true';
+}
+
+function logout() {
+    localStorage.removeItem('yingwei_isAdmin');
+    localStorage.removeItem('yingwei_loginUser');
+    window.location.reload();
+}
+
+function pagePrefix() {
+    return location.pathname.indexOf('/pages/') > -1 ? '' : 'pages/';
+}
+
+function renderAdminNav() {
+    const navRight = document.querySelector('.nav-right');
+    if (!navRight) return;
+    const pre = pagePrefix();
+    let html = '';
+
+    if (isAdminLogin()) {
+        html = '<a href="' + pre + 'admin-order.html" style="color:#165DFF;font-weight:bold;">订单管理</a>' +
+            '<span class="admin-tag">管理员模式</span>' +
+            '<a href="javascript:logout()">退出登录</a>' +
+            '<a href="' + pre + 'cart.html" class="cart-btn">购物车</a>';
+    } else {
+        const loginUser = localStorage.getItem('yingwei_loginUser');
+        if (loginUser) {
+            html = '<span>欢迎：' + loginUser + '</span>' +
+                '<a href="javascript:logout()" style="color:#666;">退出</a>' +
+                '<a href="' + pre + 'cart.html" class="cart-btn">购物车</a>';
+        } else {
+            html = '<a href="' + pre + 'login.html">登录/注册</a>' +
+                '<a href="' + pre + 'cart.html" class="cart-btn">购物车</a>';
+        }
+    }
+    navRight.innerHTML = html;
+}
+
+// ========== 全站文字内容配置（localStorage 持久化） ==========
+const DEFAULT_CONTENT = {
+    logo: '英伟装修材料搬运',
+    navHome: '首页',
+    navProducts: '产品中心',
+    navAbout: '关于我们',
+    navNews: '行业资讯',
+    navContact: '联系我们',
+
+    bannerTitle: '一站式装修材料供应 + 搬运上楼',
+    bannerSub: '省心省力，装修材料一站配齐，直接送到家',
+    bannerBtn: '立即选购',
+
+    aboutTitle: '关于英伟',
+    intro: '英伟装修材料搬运服务部专注于家装建材供应与搬运服务，主营板材、瓷砖、水电材料、油漆涂料、水泥砂石等全品类装修材料，提供「材料销售+同城配送+搬运上楼」一体化服务，解决装修业主材料搬运难题，让装修更省心、更省力。',
+
+    productsTitle: '主营产品',
+    homeCat1: '环保板材系列', homeCat1Desc: '生态板、多层板、石膏板、木工板', homeCat1Price: '¥ 68 起/张',
+    homeCat2: '瓷砖地砖系列', homeCat2Desc: '抛光砖、仿古砖、墙砖、地板砖', homeCat2Price: '¥ 35 起/片',
+    homeCat3: '水电材料系列', homeCat3Desc: '水管、电线、开关插座、线管', homeCat3Price: '¥ 12 起/米',
+    homeCat4: '水泥砂石系列', homeCat4Desc: '水泥、沙子、红砖、石子', homeCat4Price: '¥ 25 起/袋',
+
+    advTitle: '我们的优势',
+    adv1Title: '品类齐全', adv1Desc: '全品类装修材料一站购齐，不用东奔西跑',
+    adv2Title: '价格透明', adv2Desc: '明码标价，无隐形消费，批量采购更优惠',
+    adv3Title: '搬运上楼', adv3Desc: '专业团队搬运上楼，无需自己动手',
+    adv4Title: '同城速达', adv4Desc: '当日下单，次日配送，急单可当天送达',
+
+    footerCompany: '英伟装修材料搬运服务部',
+    footerSlogan: '一站式装修材料供应服务商',
+    footerPhone: '服务热线：138-XXXX-XXXX',
+    footerScope1: '全品类装修材料销售',
+    footerScope2: '同城配送 搬运上楼',
+    footerScope3: '工程批量供货',
+    footerAddress: '深圳市南山区建材市场A区12号',
+
+    catSideTitle: '产品分类',
+    catAll: '全部产品',
+    catBoard: '板材系列',
+    catTile: '瓷砖系列',
+    catWater: '水电材料',
+    catCement: '水泥砂石',
+    catPaint: '油漆涂料',
+
+    detailTitle: '商品详情与规格参数',
+    svc1: '支持同城配送，专业团队搬运上楼，无隐形搬运费',
+    svc2: '商品现货充足，下单后次日内安排配送',
+    svc3: '批量采购可联系门店洽谈工程供货价',
+    svc4: '如收到商品有破损、规格不符，可凭订单联系售后处理',
+
+    cartTitle: '我的购物车',
+    carryTitle: '搬运设置',
+    addrTitle: '收货信息',
+    loginTitle: '用户登录',
+    registerTitle: '用户注册',
+    orderTitle: '订单管理',
+
+    aboutP1: '英伟装修材料搬运服务部是一家专注于家装建材供应与配套搬运服务的本地服务商，扎根深圳，服务全深圳及周边区域。我们致力于解决装修业主"买材料跑断腿、搬材料累弯腰"的痛点，打造「一站式选材+同城配送+搬运上楼」的完整服务链条。',
+    aboutBizTitle: '我们的业务',
+    aboutP2: '公司主营环保板材、瓷砖地砖、水电材料、油漆涂料、水泥砂石等全品类装修材料，与多家知名品牌厂商建立长期合作，保证产品品质与价格优势。同时配备专业搬运团队与配送车辆，可提供袋装材料上楼、板材搬运、瓷砖配送等专项服务。',
+    aboutIdeaTitle: '我们的理念',
+    aboutP3: '秉承"诚信经营、服务至上"的理念，我们坚持明码标价、无隐形消费，用心服务每一位客户。无论是家庭装修、工装项目还是局部改造，我们都能提供适配的材料方案与高效的配送搬运服务。',
+    contactTitle: '联系我们',
+    contactTime: '营业时间：周一至周日 8:00 - 19:00',
+    contactRange: '配送范围：深圳全市及周边镇区，偏远区域请提前咨询',
+    aboutAddress: '门店地址：深圳市南山区建材市场A区12号',
+
+    newsTitle: '行业调研与业务优化',
+    newsH1: '一、装修建材行业现状调研',
+    newsP1: '近年来，随着城镇化进程推进与存量房翻新需求增长，我国家装建材市场持续扩大。数据显示，2025年国内装修建材市场整体规模突破5.2万亿元，其中民用散客装修占比超过60%。',
+    newsData: '1. 同城建材配送需求年增速达18%，远超传统建材批发增速\n2. 72%的装修业主认为"材料搬运麻烦"是装修中的主要痛点\n3. 深圳地区家装单均材料搬运成本约300-800元，市场缺口明显\n4. 中小建材商家数字化率不足30%，线上下单能力普遍缺失',
+    newsH2: '二、行业痛点分析',
+    newsP2: '传统建材市场存在明显痛点：消费者需要跑多个市场对比选购，耗时费力；材料运输与上楼分离，额外找搬运工成本高、对接麻烦；中小商家缺乏线上渠道，只能依赖线下客流，服务半径受限。',
+    newsH3: '三、内部业务流程优化方案',
+    newsOpt1: '1. 订单管理优化\n搭建线上订单系统，替代传统手工记账，实现订单从下单、配送到结算全流程可追溯，订单处理效率提升40%，错单漏单率大幅降低。',
+    newsOpt2: '2. 配送路线优化\n按区域划分配送片区，集中同区域订单统一配送，优化行车路线，日均配送单量提升25%，单车配送成本降低18%。',
+    newsOpt3: '3. 库存管理优化\n建立畅销品安全库存机制，根据销售数据动态调整备货量，既保证热门产品不缺货，又减少滞销品库存积压，资金周转率提升30%。',
+    newsH4: '四、未来发展方向',
+    newsP4: '未来将持续深化"建材+配送+搬运"一体化模式，逐步拓展工长合作渠道、推出会员体系，并向周边城市复制商业模式，打造区域内有影响力的建材服务品牌。'
+};
+
+function getSiteContent() {
+    let saved = JSON.parse(localStorage.getItem('yingwei_siteContent')) || {};
+    // 合并默认值，保证新增字段有值
+    const merged = Object.assign({}, DEFAULT_CONTENT, saved);
+    return merged;
+}
+
+function saveSiteContent(content) {
+    localStorage.setItem('yingwei_siteContent', JSON.stringify(content));
+}
+
+// 把配置文字渲染到所有带 data-ckey 的元素
+function renderSiteContent() {
+    const content = getSiteContent();
+    document.querySelectorAll('[data-ckey]').forEach(el => {
+        const key = el.getAttribute('data-ckey');
+        if (content[key] !== undefined) {
+            el.innerText = content[key];
+        }
+    });
+}
+
+// 管理员模式下为可编辑元素挂编辑按钮
+function bindEditable() {
+    if (!isAdminLogin()) return;
+    document.querySelectorAll('[data-ckey]').forEach(el => {
+        if (el.querySelector(':scope > .admin-edit-btn')) return;
+        el.classList.add('editable');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'admin-edit-btn editable-inline';
+        btn.innerText = '编辑';
+        btn.onclick = function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            openEditModal(el.getAttribute('data-ckey'), el);
+        };
+        el.appendChild(btn);
+    });
+}
+
+function openEditModal(ckey) {
+    const content = getSiteContent();
+    const value = content[ckey] || '';
+    const multi = value.indexOf('\n') > -1;
+
+    openModal('编辑内容', [
+        { key: 'text', label: '文字内容' + (multi ? '（换行用回车）' : ''), value: value, multi: multi }
+    ], function(data) {
+        content[ckey] = data.text;
+        saveSiteContent(content);
+        alert('内容已保存');
+        location.reload();
+    });
+}
+
+// 读取本地图片并压缩为 DataURL（避免大图撑爆本地存储）
+function compressImage(file) {
+    return new Promise(function(resolve) {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = function() {
+            const maxW = 800;
+            const scale = Math.min(1, maxW / img.width);
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+            URL.revokeObjectURL(url);
+        };
+        img.onerror = function() {
+            URL.revokeObjectURL(url);
+            resolve('');
+        };
+        img.src = url;
+    });
+}
+
+// 商品图片地址：DataURL 直接使用，否则拼占位图目录
+function imgSrc(img) {
+    if (!img) return '../images/products/board.jpg';
+    return img.indexOf('data:') === 0 ? img : '../images/products/' + img;
+}
+
+// ========== 通用弹窗 ==========
+function openModal(title, fields, onSave) {
+    closeModal();
+    const mask = document.createElement('div');
+    mask.className = 'modal-mask';
+    mask.id = 'adminModal';
+
+    let inputsHtml = '';
+    fields.forEach(f => {
+        const fieldId = 'modal_' + f.key;
+        if (f.options) {
+            let optionsHtml = '';
+            f.options.forEach(opt => {
+                const sel = opt.value === f.value ? ' selected' : '';
+                optionsHtml += '<option value="' + opt.value + '"' + sel + '>' + opt.label + '</option>';
+            });
+            inputsHtml +=
+                '<div class="modal-field">' +
+                '<label>' + f.label + '</label>' +
+                '<select id="' + fieldId + '">' + optionsHtml + '</select>' +
+                '</div>';
+        } else if (f.type === 'file') {
+            const preview = (f.value && f.value.indexOf('data:') === 0)
+                ? '<img class="modal-img-preview" src="' + f.value + '" alt="图片预览">' : '';
+            inputsHtml +=
+                '<div class="modal-field">' +
+                '<label>' + f.label + '</label>' +
+                '<input type="file" id="' + fieldId + '" accept="image/*">' +
+                preview +
+                '</div>';
+        } else if (f.multi) {
+            inputsHtml +=
+                '<div class="modal-field">' +
+                '<label>' + f.label + '</label>' +
+                '<textarea id="' + fieldId + '" rows="5">' + (f.value || '') + '</textarea>' +
+                '</div>';
+        } else {
+            inputsHtml +=
+                '<div class="modal-field">' +
+                '<label>' + f.label + '</label>' +
+                '<input type="text" id="' + fieldId + '" value="' + (f.value || '') + '" placeholder="' + (f.placeholder || '') + '">' +
+                '</div>';
+        }
+    });
+
+    mask.innerHTML =
+        '<div class="modal-box">' +
+        '<h3>' + title + '</h3>' +
+        inputsHtml +
+        '<div class="modal-btns">' +
+        '<button class="btn-primary" id="modalSave">保存</button>' +
+        '<button class="btn-orange" id="modalCancel">取消</button>' +
+        '</div>' +
+        '</div>';
+    document.body.appendChild(mask);
+
+    document.getElementById('modalCancel').onclick = closeModal;
+    document.getElementById('modalSave').onclick = async function() {
+        const data = {};
+        let valid = true;
+        for (const f of fields) {
+            const el = document.getElementById('modal_' + f.key);
+            if (f.type === 'file') {
+                const file = el.files && el.files[0];
+                if (file) {
+                    data[f.key] = await compressImage(file);
+                } else {
+                    data[f.key] = f.value || '';
+                }
+            } else {
+                const val = el.value.trim();
+                data[f.key] = val;
+                if (f.required && !val) valid = false;
+            }
+        }
+        if (!valid) {
+            alert('请填写必填项');
+            return;
+        }
+        onSave(data);
+        closeModal();
+    };
+}
+
+function closeModal() {
+    const old = document.getElementById('adminModal');
+    if (old) old.remove();
+}
+
+// 页面加载初始化
+window.addEventListener('load', function() {
+    initAdminAndConfig();
+    renderAdminNav();
+    renderSiteContent();
+    bindEditable();
+});

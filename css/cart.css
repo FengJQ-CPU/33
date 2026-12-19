@@ -1,0 +1,220 @@
+.cart-main {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.cart-left {
+    flex: 1;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+}
+.cart-title {
+    font-size: 20px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+.cart-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 15px;
+}
+.cart-item-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.cart-item-info {
+    flex: 1;
+}
+.cart-item-info h4 {
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+.cart-item-info .spec {
+    font-size: 12px;
+    color: #999;
+}
+.cart-item-price {
+    width: 100px;
+    text-align: center;
+    color: var(--secondary-color);
+    font-weight: bold;
+}
+.num-control {
+    display: flex;
+    align-items: center;
+    width: 120px;
+    justify-content: center;
+}
+.num-control button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #ddd;
+    background: #f5f5f5;
+    cursor: pointer;
+}
+.num-control input {
+    width: 40px;
+    height: 28px;
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    border-left: none;
+    border-right: none;
+    text-align: center;
+    outline: none;
+}
+.cart-item-subtotal {
+    width: 100px;
+    text-align: center;
+    color: var(--secondary-color);
+    font-weight: bold;
+    font-size: 16px;
+}
+.del-btn {
+    color: #999;
+    cursor: pointer;
+    font-size: 14px;
+}
+.del-btn:hover {
+    color: #f56c6c;
+}
+
+.cart-right {
+    width: 320px;
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    position: sticky;
+    top: 100px;
+}
+.carry-setting {
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 15px;
+}
+.carry-setting h4 {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+.form-row {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+.form-row select {
+    flex: 1;
+    height: 32px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0 8px;
+    outline: none;
+}
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--gray-color);
+}
+.price-row.total {
+    font-size: 18px;
+    color: var(--text-color);
+    font-weight: bold;
+    padding-top: 10px;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 10px;
+}
+.price-row.total .price-num {
+    color: var(--secondary-color);
+    font-size: 22px;
+}
+.address-form {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #f0f0f0;
+}
+.address-form h4 {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+.address-form input {
+    width: 100%;
+    height: 36px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0 10px;
+    margin-bottom: 10px;
+    outline: none;
+}
+.submit-order-btn {
+    width: 100%;
+    height: 45px;
+    background: var(--secondary-color);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.3s;
+}
+.submit-order-btn:hover {
+    background: #e67000;
+}
+
+.empty-cart {
+    text-align: center;
+    padding: 60px 0;
+    color: #999;
+}
+
+/* ========== 响应式：平板 ≤768px ========== */
+@media (max-width: 768px) {
+    .cart-main {
+        flex-direction: column;
+    }
+    .cart-right {
+        width: 100%;
+        position: static;
+    }
+    .cart-item {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .cart-item-img {
+        width: 64px;
+        height: 64px;
+    }
+    .cart-item-info {
+        flex: 1;
+        min-width: 140px;
+    }
+    .cart-item-price,
+    .cart-item-subtotal {
+        width: auto;
+    }
+}
+
+/* ========== 响应式：手机 ≤640px ========== */
+@media (max-width: 640px) {
+    .cart-item-price,
+    .cart-item-subtotal {
+        width: 100%;
+        text-align: left;
+    }
+    .num-control {
+        width: auto;
+    }
+}
