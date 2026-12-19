@@ -122,3 +122,12 @@ async function handleDelete(id) {
 window.addEventListener('load', async function() {
   await renderProducts();
 });
+// 页面加载时刷新管理员权限显示
+window.addEventListener('load', async function() {
+  const isAdmin = await checkAdminLogin();
+  if (isAdmin) {
+    document.querySelectorAll('.admin-only').forEach(el => {
+      el.style.display = 'inline-block';
+    });
+  }
+});

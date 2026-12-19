@@ -3,11 +3,16 @@ const SUPABASE_URL = 'https://jhqugxfcvnjrshrewhff.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_CIr2naTKlCIcV7OMoC9-ig_eZrfnrPI';
 // ==================================================
 
-// 初始化Supabase客户端
-const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// 初始化Supabase客户端（新增会话持久化，跨页面不丢失登录）
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    storage: localStorage,
+    autoRefreshToken: true
+  }
+});
 
 // ========== 网站配置云端读写 ==========
-// 读取全局配置
 async function getSiteConfig() {
   const { data, error } = await sbClient
     .from('site_config')
@@ -22,7 +27,6 @@ async function getSiteConfig() {
   return data.content;
 }
 
-// 更新全局配置
 async function updateSiteConfig(content) {
   const { error } = await sbClient
     .from('site_config')
@@ -59,18 +63,18 @@ async function adminLogin(email, password) {
   return true;
 }
 
-// 管理员退出登录（已修复路径：从pages子目录跳回根目录首页）
+// 管理员退出登录（已修复路径）
 async function adminLogout() {
   await sbClient.auth.signOut();
   location.href = '../index.html';
 }
 
-// 页面加载时，自动判断是否显示管理员专属元素
+// 页面加载时，自动判断并显示管理员专属元素
 window.addEventListener('load', async function() {
   const isAdmin = await checkAdminLogin();
   if (isAdmin) {
     document.querySelectorAll('.admin-only').forEach(el => {
-      el.style.display = 'block';
+      el.style.display = 'inline-block';
     });
   }
 });
