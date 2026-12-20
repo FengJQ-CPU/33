@@ -434,3 +434,427 @@ body.auth-page .header {
         padding: 11px 0;
     }
 }
+
+/* ============================================================
+   fix13：关于我们 / 联系我们 / 行业资讯 专项美化
+   ============================================================ */
+
+/* 关于页外层拆成多个独立卡片，不再是一整张白卡 */
+.about-content.about-redesign {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+/* 资讯为长文阅读页，限制行宽并居中 */
+.news-content.news-redesign {
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+/* 内页横幅：关于 / 资讯 */
+.page-hero-about {
+    min-height: 232px;
+    background:
+        linear-gradient(90deg, rgba(7, 28, 74, 0.92) 0%, rgba(10, 45, 120, 0.66) 48%, rgba(22, 93, 255, 0.16) 100%),
+        url('../images/about-carry.jpg') center 40% / cover no-repeat;
+}
+.page-hero-news {
+    min-height: 232px;
+    background:
+        linear-gradient(90deg, rgba(7, 28, 74, 0.92) 0%, rgba(10, 45, 120, 0.62) 50%, rgba(22, 93, 255, 0.14) 100%),
+        url('../images/banner-hero.jpg') center 42% / cover no-repeat;
+}
+
+/* 关于：左图右文 */
+.about-intro {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    background: #fff;
+    border: 1px solid var(--yb-line);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--yb-shadow);
+    margin-bottom: 24px;
+}
+.about-intro-media {
+    position: relative;
+    min-height: 348px;
+}
+.about-intro-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.about-intro-text {
+    padding: 42px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.about-lead-title {
+    position: relative;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--yb-ink);
+    margin: 0 0 18px;
+    padding-bottom: 14px;
+}
+.about-lead-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 48px;
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--yb-blue), #6aa0ff);
+}
+.about-intro-text p {
+    color: #4a5160;
+    font-size: 15px;
+    line-height: 2;
+    margin: 0 0 22px;
+}
+.about-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.about-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--yb-blue-deep);
+    background: #eef4ff;
+    border: 1px solid #dbe6ff;
+    padding: 7px 15px;
+    border-radius: 999px;
+}
+.about-badge svg {
+    width: 15px;
+    height: 15px;
+    color: var(--yb-blue);
+    flex: none;
+}
+
+/* 业务 / 理念 两张卡 */
+.value-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    margin-bottom: 24px;
+}
+.value-card {
+    background: #fff;
+    border: 1px solid var(--yb-line);
+    border-radius: 18px;
+    padding: 30px 32px;
+    box-shadow: var(--yb-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.value-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--yb-shadow-hover);
+    border-color: #dbe6ff;
+}
+.value-ico {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e8f0ff, #d7e5ff);
+    color: var(--yb-blue);
+    margin-bottom: 16px;
+}
+.value-ico-orange {
+    background: linear-gradient(135deg, #fff0df, #ffe0c2);
+    color: var(--yb-orange);
+}
+.value-ico svg {
+    width: 26px;
+    height: 26px;
+}
+.value-grid .value-card h3 {
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+.value-grid .value-card p {
+    margin: 0;
+    color: #4a5160;
+    line-height: 2;
+    font-size: 14.5px;
+}
+
+/* 联系我们：深蓝整块 + 玻璃信息卡 */
+.contact-section {
+    background: linear-gradient(160deg, #0a2d78 0%, #123f9e 55%, #165dff 100%);
+    border-radius: 20px;
+    padding: 38px 40px;
+    box-shadow: 0 22px 50px rgba(10, 45, 120, 0.28);
+    scroll-margin-top: 90px;
+}
+.contact-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+}
+.contact-head-text h3 {
+    color: #fff;
+    font-size: 23px;
+    margin: 0 0 8px;
+}
+.contact-head-text p {
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.contact-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: var(--yb-blue-deep);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.contact-cta svg {
+    width: 16px;
+    height: 16px;
+}
+.contact-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+}
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+.contact-card {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+.contact-card:hover {
+    background: rgba(255, 255, 255, 0.17);
+    transform: translateY(-3px);
+}
+.contact-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+.contact-ico svg {
+    width: 22px;
+    height: 22px;
+}
+.contact-grid .contact-text {
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* 资讯：文章标题 */
+.news-article-title {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--yb-ink);
+    margin: 0 0 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--yb-line);
+}
+
+/* 资讯：核心数据面板 */
+.news-redesign .data-box {
+    background: linear-gradient(135deg, #eef4ff, #f7faff);
+    border: 1px solid #dbe6ff;
+    border-left: 5px solid var(--yb-blue);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin: 22px 0;
+    color: #33415c;
+    font-size: 14.5px;
+    line-height: 2.05;
+}
+.news-redesign .data-box::first-line {
+    font-weight: 800;
+    color: var(--yb-blue-deep);
+    font-size: 16px;
+}
+
+/* 资讯：三个优化方案步骤卡 */
+.opt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin: 22px 0;
+}
+.news-redesign .process-box {
+    background: #fff8f1;
+    border: 1px solid #ffe6cc;
+    border-top: 4px solid var(--yb-orange);
+    border-radius: 14px;
+    padding: 22px 22px 24px;
+    margin: 0;
+    color: #5b4636;
+    font-size: 14px;
+    line-height: 1.95;
+    height: 100%;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.news-redesign .process-box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(255, 125, 0, 0.15);
+}
+.news-redesign .process-box::first-line {
+    font-weight: 800;
+    color: #c25e00;
+    font-size: 15.5px;
+}
+
+/* 资讯：底部咨询条 */
+.news-cta {
+    margin-top: 32px;
+    border-radius: 16px;
+    padding: 28px 30px;
+    background: linear-gradient(120deg, #0a2d78, #165dff);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 18px 40px rgba(22, 93, 255, 0.24);
+}
+.news-cta-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #fff;
+}
+.news-cta-text strong {
+    font-size: 18px;
+    font-weight: 800;
+}
+.news-cta-text span {
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.85);
+}
+.news-cta-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.cta-primary,
+.cta-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14.5px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.cta-primary {
+    background: #fff;
+    color: var(--yb-blue-deep);
+}
+.cta-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+}
+.cta-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.cta-ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* fix13 响应式 */
+@media (max-width: 980px) {
+    .contact-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 900px) {
+    .about-intro {
+        grid-template-columns: 1fr;
+    }
+    .about-intro-media {
+        min-height: 240px;
+    }
+    .value-grid,
+    .opt-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 768px) {
+    .page-hero-about,
+    .page-hero-news {
+        min-height: 164px;
+    }
+    .about-intro-text {
+        padding: 28px 24px;
+    }
+    .about-lead-title,
+    .news-article-title {
+        font-size: 22px;
+    }
+    .contact-section {
+        padding: 28px 22px;
+    }
+    .contact-head {
+        align-items: flex-start;
+    }
+}
+@media (max-width: 560px) {
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+    .news-cta {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .news-cta-btns {
+        flex-direction: column;
+    }
+    .cta-primary,
+    .cta-ghost {
+        width: 100%;
+    }
+}

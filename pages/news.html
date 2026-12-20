@@ -6,35 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23165DFF'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E8%8B%B1%3C/text%3E%3C/svg%3E">
     <title>行业资讯 - 英伟装修材料搬运服务部</title>
     <link rel="stylesheet" href="../css/common.css?v=fix11">
-    <style>
-        .news-content {
-            max-width: 900px;
-            margin: 0 auto;
-            line-height: 2;
-            color: var(--gray-color);
-            font-size: 15px;
-        }
-        .news-content h3 {
-            color: var(--text-color);
-            font-size: 20px;
-            margin: 30px 0 15px;
-        }
-        .data-box {
-            background: #f0f5ff;
-            padding: 25px;
-            border-radius: 8px;
-            margin: 20px 0;
-            border-left: 4px solid var(--primary-color);
-        }
-        .process-box {
-            background: #fff7ed;
-            padding: 25px;
-            border-radius: 8px;
-            margin: 20px 0;
-            border-left: 4px solid var(--secondary-color);
-        }
-    </style>
-    <link rel="stylesheet" href="../css/pages-beautify.css?v=fix12">
+    <link rel="stylesheet" href="../css/pages-beautify.css?v=fix13">
 </head>
 <body>
     <div class="header">
@@ -55,21 +27,28 @@
     </div>
 
     <div class="container">
-        <h2 class="section-title" data-ckey="newsTitle">行业调研与业务优化</h2>
-        <div class="news-content">
+        <!-- 顶部横幅 -->
+        <section class="page-hero page-hero-news">
+            <div class="page-hero-inner">
+                <h1>行业资讯与业务优化</h1>
+                <p>洞察建材配送与搬运行业趋势，持续优化下单、配送与库存流程</p>
+            </div>
+        </section>
+
+        <div class="news-content news-redesign">
+            <h2 class="news-article-title" data-ckey="newsTitle">行业调研与业务优化</h2>
+
             <h3 data-ckey="newsH1">一、装修建材行业现状调研</h3>
             <p data-ckey="newsP1">
                 近年来，随着城镇化进程推进与存量房翻新需求增长，我国家装建材市场持续扩大。
                 数据显示，2025年国内装修建材市场整体规模突破5.2万亿元，其中民用散客装修占比超过60%。
             </p>
 
-            <div class="data-box" data-ckey="newsData">
-                核心数据：
-                1. 同城建材配送需求年增速达18%，远超传统建材批发增速
-                2. 72%的装修业主认为"材料搬运麻烦"是装修中的主要痛点
-                3. 深圳地区家装单均材料搬运成本约300-800元，市场缺口明显
-                4. 中小建材商家数字化率不足30%，线上下单能力普遍缺失
-            </div>
+            <div class="data-box" data-ckey="newsData">核心数据：
+1. 同城建材配送需求年增速达18%，远超传统建材批发增速
+2. 72%的装修业主认为"材料搬运麻烦"是装修中的主要痛点
+3. 深圳地区家装单均材料搬运成本约300-800元，市场缺口明显
+4. 中小建材商家数字化率不足30%，线上下单能力普遍缺失</div>
 
             <h3 data-ckey="newsH2">二、行业痛点分析</h3>
             <p data-ckey="newsP2">
@@ -78,20 +57,13 @@
             </p>
 
             <h3 data-ckey="newsH3">三、内部业务流程优化方案</h3>
-            <div class="process-box" data-ckey="newsOpt1">
-                1. 订单管理优化
-                搭建线上订单系统，替代传统手工记账，实现订单从下单、配送到结算全流程可追溯，
-                订单处理效率提升40%，错单漏单率大幅降低。
-            </div>
-            <div class="process-box" data-ckey="newsOpt2">
-                2. 配送路线优化
-                按区域划分配送片区，集中同区域订单统一配送，优化行车路线，
-                日均配送单量提升25%，单车配送成本降低18%。
-            </div>
-            <div class="process-box" data-ckey="newsOpt3">
-                3. 库存管理优化
-                建立畅销品安全库存机制，根据销售数据动态调整备货量，
-                既保证热门产品不缺货，又减少滞销品库存积压，资金周转率提升30%。
+            <div class="opt-grid">
+                <div class="process-box" data-ckey="newsOpt1">1. 订单管理优化
+搭建线上订单系统，替代传统手工记账，实现订单从下单、配送到结算全流程可追溯，订单处理效率提升40%，错单漏单率大幅降低。</div>
+                <div class="process-box" data-ckey="newsOpt2">2. 配送路线优化
+按区域划分配送片区，集中同区域订单统一配送，优化行车路线，日均配送单量提升25%，单车配送成本降低18%。</div>
+                <div class="process-box" data-ckey="newsOpt3">3. 库存管理优化
+建立畅销品安全库存机制，根据销售数据动态调整备货量，既保证热门产品不缺货，又减少滞销品库存积压，资金周转率提升30%。</div>
             </div>
 
             <h3 data-ckey="newsH4">四、未来发展方向</h3>
@@ -99,6 +71,17 @@
                 未来将持续深化"建材+配送+搬运"一体化模式，逐步拓展工长合作渠道、推出会员体系，
                 并向周边城市复制商业模式，打造区域内有影响力的建材服务品牌。
             </p>
+
+            <div class="news-cta">
+                <div class="news-cta-text">
+                    <strong>需要材料报价或预约搬运？</strong>
+                    <span>明码标价、配送上楼，深圳全市及周边均可安排</span>
+                </div>
+                <div class="news-cta-btns">
+                    <a class="cta-primary" href="product.html">浏览产品</a>
+                    <a class="cta-ghost" href="about.html#contact">联系我们</a>
+                </div>
+            </div>
         </div>
     </div>
 
