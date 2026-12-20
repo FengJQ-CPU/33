@@ -1,0 +1,436 @@
+/* ============================================================
+   内页视觉统一美化层（fix12）
+   只做视觉增强：背景、卡片、阴影、圆角、按钮、标题、表单、响应式。
+   不改动任何布局结构与 JS 依赖的 id / class 行为。
+   ============================================================ */
+
+:root {
+    --yb-blue: #165DFF;
+    --yb-blue-deep: #0a2d78;
+    --yb-orange: #ff7d00;
+    --yb-ink: #1f2733;
+    --yb-line: #eaeef5;
+    --yb-shadow: 0 8px 26px rgba(20, 50, 110, 0.07);
+    --yb-shadow-hover: 0 16px 38px rgba(20, 50, 110, 0.13);
+}
+
+/* 内页浅灰底，让白色卡片浮起来（本文件仅内页引入，不影响首页） */
+body {
+    background: #f4f6fb;
+    color: var(--yb-ink);
+}
+
+.container {
+    margin-top: 38px;
+    margin-bottom: 60px;
+}
+
+/* ---------- 统一页面标题 ---------- */
+.section-title {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--yb-ink);
+}
+.section-title::after {
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--yb-blue), #6aa0ff);
+}
+
+/* ---------- 通用卡片质感 ---------- */
+.category-side,
+.product-item,
+.cart-left,
+.cart-right,
+.detail-info,
+.detail-desc,
+.about-content,
+.news-content,
+.order-card,
+.order-list > div,
+.login-box,
+.register-box {
+    background: #fff;
+    border: 1px solid var(--yb-line) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--yb-shadow);
+}
+
+.product-item,
+.category-side,
+.cart-left,
+.cart-right,
+.detail-info,
+.detail-desc,
+.about-content,
+.news-content,
+.order-card {
+    transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+}
+
+.product-item:hover {
+    box-shadow: var(--yb-shadow-hover);
+    transform: translateY(-4px);
+    border-color: #dbe6ff !important;
+}
+
+/* 内容长文卡片给足内边距（盒模型为 border-box，不影响宽度） */
+.about-content,
+.news-content,
+.detail-desc {
+    padding: 34px 38px;
+    line-height: 2;
+    color: #444;
+}
+.about-content p,
+.news-content p,
+.detail-desc p {
+    margin-bottom: 14px;
+}
+.about-content h3,
+.news-content h3,
+.news-content h4,
+.detail-desc h3 {
+    color: var(--yb-ink);
+    margin: 22px 0 12px;
+    font-weight: 700;
+}
+
+/* ---------- 商品图放大动效 ---------- */
+.product-item-img,
+.product-img {
+    overflow: hidden;
+}
+.product-item-img img,
+.product-img img {
+    transition: transform 0.55s ease;
+}
+.product-item:hover .product-item-img img,
+.product-card:hover .product-img img {
+    transform: scale(1.06);
+}
+
+/* ---------- 分类侧栏 ---------- */
+.category-side {
+    padding: 14px 0;
+}
+.category-side h3 {
+    padding: 6px 22px 16px;
+    font-size: 17px;
+    font-weight: 700;
+}
+.category-list {
+    padding: 6px 12px 12px;
+}
+.category-list li {
+    margin: 4px 0;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-weight: 500;
+    transition: all 0.22s ease;
+}
+.category-list li:hover {
+    background: #eef4ff;
+    color: var(--yb-blue);
+}
+.category-list li.active {
+    background: linear-gradient(135deg, var(--yb-blue), #3d7bff);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(22, 93, 255, 0.28);
+}
+
+/* ---------- 价格与主按钮 ---------- */
+.product-price,
+.price {
+    color: var(--yb-orange);
+}
+
+.add-cart-btn,
+.submit-order-btn,
+.login-btn,
+.register-btn {
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.add-cart-btn {
+    padding: 9px 18px;
+    background: linear-gradient(135deg, var(--yb-blue), #3d7bff);
+    box-shadow: 0 8px 18px rgba(22, 93, 255, 0.26);
+}
+.add-cart-btn:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+}
+.submit-order-btn,
+.login-btn,
+.register-btn {
+    background: linear-gradient(135deg, #ff8f1f, var(--yb-orange));
+    box-shadow: 0 12px 24px rgba(255, 125, 0, 0.32);
+}
+.submit-order-btn:hover,
+.login-btn:hover,
+.register-btn:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--yb-blue), #3d7bff);
+    box-shadow: 0 8px 18px rgba(22, 93, 255, 0.24);
+}
+.btn-orange {
+    border-radius: 10px;
+}
+
+/* ---------- 表单 ---------- */
+input,
+textarea,
+select {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--yb-blue) !important;
+    box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.12);
+    outline: none;
+}
+
+/* ---------- 购物车 / 订单 / 结算细节 ---------- */
+.cart-title {
+    font-weight: 700;
+    color: var(--yb-ink);
+}
+.cart-left,
+.cart-right {
+    padding: 24px;
+}
+.submit-order-btn {
+    width: 100%;
+    padding: 14px 0;
+    font-size: 16px;
+    margin-top: 16px;
+}
+
+.order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.order-list > div {
+    padding: 20px 22px;
+}
+
+/* 表格类内容：窄屏可横向滚动，避免压坏 */
+table {
+    border-collapse: collapse;
+}
+@media (max-width: 768px) {
+    .table-scroll,
+    .order-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* ---------- 商品详情 ---------- */
+.detail-info {
+    padding: 30px 32px;
+}
+.detail-info h1,
+#detailName {
+    color: var(--yb-ink);
+    font-weight: 700;
+}
+.detail-price-box {
+    background: linear-gradient(135deg, #fff6ee, #fff1e3);
+    border: 1px solid #ffe0c2;
+    border-radius: 12px;
+    padding: 18px 20px;
+}
+
+/* ---------- 登录 / 注册：建材实景背景 ---------- */
+body.auth-page {
+    min-height: 100vh;
+    background:
+        linear-gradient(120deg, rgba(7, 28, 74, 0.88) 0%, rgba(10, 45, 120, 0.62) 55%, rgba(22, 93, 255, 0.35) 100%),
+        url('../images/about-carry.jpg') center center / cover fixed no-repeat;
+}
+body.auth-page .header {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+}
+.login-box,
+.register-box {
+    width: 420px;
+    max-width: calc(100% - 32px);
+    margin: 64px auto;
+    padding: 40px 38px 34px;
+    box-shadow: 0 30px 70px rgba(4, 18, 52, 0.42) !important;
+}
+.login-box h2,
+.register-box h2 {
+    text-align: center;
+    color: var(--yb-ink);
+    font-weight: 700;
+    margin-bottom: 26px;
+}
+.login-btn,
+.register-btn {
+    width: 100%;
+    padding: 13px 0;
+    font-size: 16px;
+}
+.to-register,
+.to-login {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+/* ---------- 内页横幅（产品中心等） ---------- */
+.page-hero {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    min-height: 196px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 20px 46px rgba(15, 40, 90, 0.2);
+}
+.page-hero-inner {
+    position: relative;
+    z-index: 2;
+    padding: 0 42px;
+    color: #fff;
+}
+.page-hero-inner h1 {
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
+.page-hero-inner p {
+    font-size: 15px;
+    opacity: 0.94;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+.page-hero-products {
+    background:
+        linear-gradient(90deg, rgba(7, 28, 74, 0.92) 0%, rgba(10, 45, 120, 0.62) 52%, rgba(22, 93, 255, 0.16) 100%),
+        url('../images/showroom-hero.jpg') center 42% / cover no-repeat;
+}
+
+/* ---------- 中等屏幕：商品网格两列，避免拥挤 ---------- */
+@media (min-width: 641px) and (max-width: 1100px) {
+    .product-list-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 20px;
+    }
+}
+
+/* 详情页在窄笔记本 / 平板竖屏提前堆叠，避免固定 460 大图挤压按钮 */
+.buy-btns button,
+.add-cart-btn,
+.buy-row button {
+    white-space: nowrap;
+}
+@media (max-width: 900px) {
+    .detail-main {
+        flex-direction: column;
+        gap: 24px;
+        padding: 22px;
+    }
+    .gallery {
+        width: 100%;
+    }
+    .main-img-box {
+        width: 100%;
+        max-width: 440px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+    }
+    .buy-row {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .buy-btns {
+        flex-wrap: wrap;
+    }
+}
+
+/* 购物车两栏在较窄屏幕提前堆叠 */
+@media (max-width: 900px) {
+    .cart-main {
+        flex-direction: column;
+    }
+}
+
+/* ---------- 平板 / 手机 ---------- */
+@media (max-width: 768px) {
+    .container {
+        margin-top: 26px;
+        margin-bottom: 44px;
+    }
+    .about-content,
+    .news-content,
+    .detail-desc {
+        padding: 24px 20px;
+    }
+    .detail-info {
+        padding: 24px 20px;
+    }
+    .cart-left,
+    .cart-right {
+        padding: 20px 18px;
+    }
+    .page-hero {
+        min-height: 150px;
+        border-radius: 14px;
+        margin-bottom: 22px;
+    }
+    .page-hero-inner {
+        padding: 0 24px;
+    }
+    .page-hero-inner h1 {
+        font-size: 23px;
+    }
+    .page-hero-inner p {
+        font-size: 13.5px;
+    }
+    .login-box,
+    .register-box {
+        margin: 40px auto;
+        padding: 32px 24px 28px;
+        border-radius: 14px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .about-content,
+    .news-content,
+    .detail-desc {
+        padding: 20px 16px;
+        border-radius: 12px !important;
+    }
+    .page-hero {
+        min-height: 128px;
+    }
+    .page-hero-inner h1 {
+        font-size: 20px;
+    }
+    .page-hero-inner p {
+        font-size: 12.5px;
+    }
+    /* 手机端主操作按钮更易点按 */
+    .add-cart-btn {
+        width: 100%;
+        padding: 11px 0;
+    }
+}

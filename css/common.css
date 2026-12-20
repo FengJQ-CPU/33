@@ -160,6 +160,15 @@ img {
     color: #fff;
 }
 
+/* ========== 中等屏幕（小笔记本 / 平板横屏 769–1232px）：固定 1200 版心流式收缩，避免横向滚动 ========== */
+@media (min-width: 769px) and (max-width: 1232px) {
+    .nav,
+    .container,
+    .footer-content {
+        width: calc(100% - 32px);
+    }
+}
+
 /* ========== 响应式适配（平板 ≤768px） ========== */
 @media (max-width: 768px) {
     .container {

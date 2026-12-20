@@ -169,3 +169,216 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================================================
+   视觉美化升级（实景 Banner / 图文关于 / 优势图标 / 卡片动效）
+   ============================================================ */
+
+/* Banner：实景搬运图 + 蓝色渐变遮罩，保证白字清晰 */
+.banner {
+    height: 480px;
+    background:
+        linear-gradient(90deg,
+            rgba(7, 28, 74, 0.90) 0%,
+            rgba(10, 45, 120, 0.66) 42%,
+            rgba(22, 93, 255, 0.18) 72%,
+            rgba(22, 93, 255, 0.05) 100%),
+        url('../images/banner-hero.jpg') center 42% / cover no-repeat;
+}
+.banner-img {
+    z-index: 2;
+}
+.banner-text h1 {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+    animation: bannerUp 0.7s ease both;
+}
+.banner-text p {
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+    animation: bannerUp 0.7s 0.12s ease both;
+}
+.banner-btn {
+    box-shadow: 0 10px 24px rgba(255, 125, 0, 0.38);
+    animation: bannerUp 0.7s 0.24s ease both;
+}
+@keyframes bannerUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 关于：左图右文 */
+.about-section {
+    margin-top: 70px;
+    margin-bottom: 70px;
+}
+.about-split {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 54px;
+    align-items: center;
+}
+.about-media {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    box-shadow: 0 20px 48px rgba(15, 40, 90, 0.18);
+}
+.about-media img {
+    transition: transform 0.65s ease;
+}
+.about-media:hover img {
+    transform: scale(1.05);
+}
+.about-badge {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    background: linear-gradient(135deg, #ff8f1f, #ff7d00);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    box-shadow: 0 10px 24px rgba(255, 125, 0, 0.4);
+}
+.about-title {
+    text-align: left;
+    margin-bottom: 22px;
+}
+.about-title::after {
+    margin: 14px 0 0;
+}
+.about-body .intro-text {
+    text-align: left;
+    max-width: none;
+    font-size: 15.5px;
+    line-height: 2.1;
+    color: #555;
+}
+.about-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+.about-points span {
+    background: #f0f5ff;
+    color: var(--primary-color);
+    border: 1px solid #d6e4ff;
+    padding: 9px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.25s;
+}
+.about-points span:hover {
+    background: var(--primary-color);
+    color: #fff;
+    border-color: var(--primary-color);
+}
+
+/* 主营产品卡片：图片缓慢放大 + 更柔和阴影 */
+.product-card {
+    box-shadow: 0 2px 12px rgba(20, 50, 110, 0.05);
+}
+.product-img img {
+    transition: transform 0.55s ease;
+}
+.product-card:hover .product-img img {
+    transform: scale(1.07);
+}
+
+/* 优势卡片：图标 + 顶部滑入强调线 */
+.advantage-item {
+    padding: 38px 22px 32px;
+    box-shadow: 0 2px 12px rgba(20, 50, 110, 0.04);
+    overflow: hidden;
+}
+.advantage-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-color), #6aa0ff);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+}
+.advantage-item:hover::before {
+    transform: scaleX(1);
+}
+.adv-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 18px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eaf1ff, #dbe7ff);
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+}
+.adv-icon svg {
+    width: 29px;
+    height: 29px;
+}
+.advantage-item:hover .adv-icon {
+    background: linear-gradient(135deg, var(--primary-color), #3d7bff);
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(22, 93, 255, 0.32);
+}
+
+/* 关于两栏响应式 */
+@media (max-width: 900px) {
+    .about-split {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    .about-media {
+        aspect-ratio: 16 / 10;
+    }
+}
+@media (max-width: 768px) {
+    .banner {
+        height: 360px;
+        background-position: 64% center;
+    }
+    .about-section {
+        margin: 44px auto;
+    }
+}
+@media (max-width: 640px) {
+    .banner {
+        height: 320px;
+    }
+    .about-badge {
+        left: 14px;
+        bottom: 14px;
+        font-size: 13px;
+        padding: 8px 16px;
+    }
+    .about-points span {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+}
+
+/* 中等屏幕（769–1232）：Banner 文案版心随全站一起收缩，不被裁切 */
+@media (min-width: 769px) and (max-width: 1232px) {
+    .banner-img {
+        width: calc(100% - 32px);
+    }
+}
+
+/* 平板 / 窄笔记本（641–1024）：产品与优势两列排布，避免四列过挤 */
+@media (min-width: 641px) and (max-width: 1024px) {
+    .product-grid,
+    .advantage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+}
